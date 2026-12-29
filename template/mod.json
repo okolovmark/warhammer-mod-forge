@@ -1,0 +1,17 @@
+{
+  // the folder's name; build files are named after it
+  "slug": "{{slug}}",
+  "title": "{{title}}",
+  // every new key, file, global and saved value starts with it
+  "prefix": "{{prefix}}",
+  "pack": "{{file}}.pack",
+  // 0 until `forge publish --first` made the Workshop item
+  "workshopId": 0,
+  // vanilla rows and files this mod replaces: { "what": "db:table:key" or "file:path", "why": "..." }, * allowed
+  "overrides": [],
+  // findings that stay: { "check": "text", "match": "*part of the finding*", "why": "..." }
+  "accept": [],
+  // other mods whose scripts this one calls, by pack name, e.g. "groovy_mct.pack"
+  "libraries": [],
+  "budget": { "packMB": 50, "units": 500, "rows": 50000 }
+}

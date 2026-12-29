@@ -1,0 +1,19 @@
+using System.Text; using System.Text.RegularExpressions;
+namespace Forge;
+
+/// <summary>What the last run of the game left behind: did the mod's scripts load, what did the game's own database check say, did it crash.</summary>
+public static class GameLog {
+    public static (List<string> lines, bool bad) Read(ModDir d, DateTime since) {
+        var o = new List<string>(); bool bad = false; void Bad(string s) { bad = true; o.Add("!! " + s); }
+        var names = File.Exists(d.PackPath) ? Pack.Open(d.PackPath).Entries.Select(e => e.Name).Where(n => n.EndsWith(".lua")).ToList() : new(); var f = Path.Combine(Paths.Game, "lua_mod_log.txt");
+        if (!File.Exists(f)) o.Add("no lua_mod_log.txt: the game has not run a campaign with mods yet"); else if (File.GetLastWriteTime(f) < since) o.Add($"lua_mod_log.txt is of {File.GetLastWriteTime(f):yyyy-MM-dd HH:mm}, before the mod was installed: play first"); else { var l = Tail(f); foreach (var n in names) { if (l.Any(x => x.Contains(n) && x.Contains("loaded successfully"))) o.Add($"loaded: {n}"); else Bad($"not loaded: {n}"); } for (int i = 0; i < l.Length; i++) if (Regex.IsMatch(l[i], @"error|failed|traceback", RegexOptions.IgnoreCase) && names.Any(n => l.Skip(Math.Max(0, i - 3)).Take(8).Any(x => x.Contains(Path.GetFileName(n))))) Bad($"lua_mod_log.txt:{i + 1}: {l[i].Trim()}"); }
+        var v = Path.Combine(Paths.User, "logs", "db_validation.log.txt"); if (!File.Exists(v)) o.Add("no db_validation.log.txt: the game's own table check is off (vfs_log_level 1; in scripts\\preferences.script.txt turns it on)"); else if (File.GetLastWriteTime(v) >= since) { var mine = Tail(v).Where(x => x.Contains(d.Cfg.Prefix) || x.Contains(d.Slug.Replace('-', '_'))).Distinct().ToList(); if (mine.Count == 0) o.Add("db_validation.log.txt: nothing about this mod"); foreach (var x in mine.Take(20)) Bad("db_validation: " + x.Trim()); }
+        var c = Path.Combine(Paths.User, "crash_report"); if (Directory.Exists(c)) { var dumps = Directory.GetFiles(c, "*.mdmp").Where(x => File.GetLastWriteTime(x) >= since).OrderByDescending(File.GetLastWriteTime).ToList(); if (dumps.Count == 0) o.Add("no crash since the mod was installed"); foreach (var x in dumps.Take(5)) Bad($"crash {File.GetLastWriteTime(x):yyyy-MM-dd HH:mm}: {Dump(x)}"); }
+        return (o, bad); }
+    static string[] Tail(string f) { using var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); if (s.Length > 8_000_000) s.Position = s.Length - 8_000_000; using var r = new StreamReader(s); return r.ReadToEnd().Split('\n'); }
+    /// <summary>The exception of a minidump and where in Warhammer3.exe it was: the same offset twice is the same crash.</summary>
+    public static string Dump(string file) {
+        using var r = new BinaryReader(File.OpenRead(file)); if (r.BaseStream.Length < 32 || Encoding.ASCII.GetString(r.ReadBytes(4)) != "MDMP") return "not a minidump"; r.ReadUInt32(); uint n = r.ReadUInt32(), dir = r.ReadUInt32(); uint code = 0; ulong at = 0, exe = 0, size = 0;
+        for (uint i = 0; i < n; i++) { r.BaseStream.Position = dir + i * 12; uint type = r.ReadUInt32(); r.ReadUInt32(); uint rva = r.ReadUInt32(); if (type == 6) { r.BaseStream.Position = rva + 8; code = r.ReadUInt32(); r.BaseStream.Position = rva + 24; at = r.ReadUInt64(); } else if (type == 4) { r.BaseStream.Position = rva; uint c = r.ReadUInt32(); for (uint k = 0; k < c; k++) { long p = rva + 4 + k * 108; r.BaseStream.Position = p; ulong b = r.ReadUInt64(); uint z = r.ReadUInt32(); r.BaseStream.Position = p + 20; uint nr = r.ReadUInt32(); r.BaseStream.Position = nr; int len = (int)r.ReadUInt32(); var name = Encoding.Unicode.GetString(r.ReadBytes(Math.Min(len, 1000))); if (name.EndsWith("Warhammer3.exe", StringComparison.OrdinalIgnoreCase)) { exe = b; size = z; } } } }
+        return $"0x{code:X8} at {(exe != 0 && at >= exe && at < exe + size ? $"Warhammer3.exe+0x{at - exe:X}" : "a module other than the game")}"; }
+}

@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/engine/bin/Release/net10.0-windows/forge.exe", "args": ["hook"], "timeout": 20 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell", "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/engine/bin/Release/net10.0-windows/forge.exe", "args": ["hook"], "timeout": 20 } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "AskUserQuestion|SubagentHandback", "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/engine/bin/Release/net10.0-windows/forge.exe", "args": ["hook"], "timeout": 20 } ] }
+    ],
+    "SubagentStart": [
+      { "matcher": "review|verify|judge", "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/engine/bin/Release/net10.0-windows/forge.exe", "args": ["hook"], "timeout": 20 } ] }
+    ],
+    "SubagentStop": [
+      { "matcher": "review|verify|judge", "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/engine/bin/Release/net10.0-windows/forge.exe", "args": ["hook"], "timeout": 20 } ] }
+    ]
+  }
+}

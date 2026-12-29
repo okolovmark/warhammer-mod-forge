@@ -1,0 +1,11 @@
+# build output
+engine/bin/
+engine/obj/
+# what the forge reads from the game, per game version
+.cache/
+# runs, results and hidden scenarios: this machine's
+.forge/
+# every mod is a repository of its own
+mods/*
+!mods/README.md
+forge.local.json

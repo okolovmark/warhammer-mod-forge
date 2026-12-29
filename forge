@@ -1,0 +1,9 @@
+#!/bin/sh
+# The forge for Git Bash; forge.cmd does the same for cmd and PowerShell. Builds the engine when its sources are newer.
+dir=$(cd "$(dirname "$0")" && pwd)
+exe="$dir/engine/bin/Release/net10.0-windows/forge.exe"
+if [ ! -f "$exe" ] || [ -n "$(find "$dir/engine" -path "$dir/engine/bin" -prune -o -path "$dir/engine/obj" -prune -o -type f -newer "$exe" -print | head -n 1)" ]; then
+  log=$(dotnet build "$dir/engine" -c Release -v q --nologo 2>&1) || { printf '%s\n' "$log" | grep 'error' | sort -u >&2; exit 1; }
+  touch "$exe"
+fi
+exec "$exe" "$@"
