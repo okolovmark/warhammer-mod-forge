@@ -55,4 +55,9 @@ After a patch: `forge selftest` says which tables changed. Fetch the new `schema
 [RPFM](https://github.com/Frodo45127/rpfm) and its schema by Ismael Gutiérrez González (MIT).
 [MoonSharp](https://www.moonsharp.org/) by Marco Mastropaolo.
 
+## License
+
+MIT, see [LICENSE](LICENSE). The table layouts in `engine/schema/schema.txt` come from RPFM's schema under its own MIT notice, which
+lies beside them. The game's files are not part of this repository.
+
 Not affiliated with Creative Assembly or Games Workshop.
