@@ -16,6 +16,8 @@ Only on the user's word in this session. "Деплой" means all of it: commit 
 5. Commit and push in the mod's own repository. The message says why.
 6. `./forge publish <slug> "<change note>"`. Steam must run, signed in as the owner. The first time `--first` makes a new item, private:
    the user looks at the page and makes it public. Its id lands in `mod.json`: commit that, and `released.txt`.
+   The forge writes the present time into the header of the upload: the launcher marked a pack without a real time as outdated after a
+   patch (Unlimited Mercenaries, 2026-10). Whether it also marks a real time from before the patch is not known.
 7. Read the page back in the browser: version, description, preview. Tell the user the link.
 
 `released.txt` holds the keys a player's save may contain. The `saves` rule keeps them alive in every later version: a unit that was

@@ -12,3 +12,7 @@ not, the simulator is fixed first.
 
 Rejected: running the game's own script library on top of faked engine calls (thousands of engine functions to fake); no tests of
 scripts, only the play test (errors in a click would be found by players).
+
+2027-01-01, added: `test` and `mutate` share their work out to processes (`engine/Crew.cs`), not to threads. MoonSharp numbers every value from one static
+counter, and with twelve threads the cores waited for that one number: 34 s alone, 24 s with two, 22 s with twelve. `mutate` keeps in `build/killers.tsv` which test killed
+which mutant and tries that one first; the verdict is always a new one.

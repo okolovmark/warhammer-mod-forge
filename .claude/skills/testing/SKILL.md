@@ -32,7 +32,13 @@ end)
 | `game.start{ faction=, treasury=, turn=, dlc={}, others={}, humans={}, new_game=, screen={w,h}, ui={"a/b/c"} }` | a new campaign; `ui` are component paths that exist before the mod |
 | `game.click(id)`, `game.wait(seconds)`, `game.end_turn(n)`, `game.save_and_load()` | play |
 | `game.event(name, { faction = ... })` | fire an event; the fields become methods of the context |
-| `game.hire(unit)` | takes one from the pool and fires `UnitTrained` |
+| `game.hire(unit)` | takes one from the pool into the army and fires `UnitTrained`; `game.faction().army` is a list of { key, rank, hp, upgrades } |
+| `game.build(key, [faction], [camp])`, `game.raze(key)` | a building in a region of its own, or in a slot of the army's camp (Malakai's ship) |
+| `game.select(n)` | the player chooses the n-th unit of `game.faction().army` in the army panel (0 the general, nil nothing): card `LandUnit <n>`, which stands for the unit (`GetContextObjectId("CcoCampaignUnit")` is its number), in the state `selected`, and the menu `button_group_unit` over it |
+| `game.guard(unit)`, `game.leaderless(unit)` | a unit in the garrison, or in a force without a general |
+| `game.battle(true)` | a battle is pending: `cm:model():pending_battle():is_active()`. The scripts of the campaign start anew after every battle, before its armies are sorted out |
+| `game.grants_train("now")` | `UnitTrained` comes for a unit that a script grants, within the call or `"later"`; without it never. What the game does nobody has seen |
+| `game.show_pool(true)` | the hire panel of a pool: a card `<unit>_mercenary` for every unit it knows, the empty ones too, which stands for its kind (`GetContextObject("CcoMainUnitRecord"):Call("Key")`); without `true` it closes |
 | `game.treasury([faction])`, `game.pool([faction])`, `game.saved(key)`, `game.turn()`, `game.faction(key).bundles` | look |
 | `game.calls`, `game.log`, `game.desync`, `game.warnings` | documented calls the simulator only records; `out()` lines; model changes from a click |
 | `game.on_every_machine({ faction=A, humans={B} }, fn)` | plays `fn` on the machine of every player and compares treasury, pools, bundles and saved values |
@@ -61,7 +67,8 @@ It has no battle. What a unit does in a fight is a card, a `kind: game` case, or
 
 ## Mutants
 
-`./forge mutate <slug>` breaks the scripts one token at a time and runs the tests. A survivor is a rule no test checks. Answer each one:
+`./forge mutate <slug>` breaks the scripts one token at a time and runs the tests. The first run of a big mod takes many minutes, later ones a fraction: it remembers which test
+killed what. `./forge test <slug> --times` names the slowest tests. A survivor is a rule no test checks. Answer each one:
 
 - the plan states the rule: write the test that states it;
 - the plan is silent: ask the user, then write the case and the test;

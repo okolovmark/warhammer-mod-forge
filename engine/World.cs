@@ -10,7 +10,9 @@ public class World {
             else if (e.Name.StartsWith("text\\") && e.Name.EndsWith(".loc")) try { foreach (var (k, v) in Loc.Parse(e.Read())) w.Texts[k] = v; } catch (ForgeException x) { w.Broken.Add((e.Name, x.Message)); } }
         return w; }
     /// <summary>The same world with one file of the pack changed: how a mutant is tried without a rebuild.</summary>
-    public World With(string name, byte[] bytes) { var p = new Pack { File = Pack.File, Flags = Pack.Flags, DataEnd = Pack.DataEnd, Length = Pack.Length, Entries = Pack.Entries.Select(e => e.Name == name ? new Entry { Name = name, Bytes = bytes } : e).ToList() }; var w = new World { Pack = p, Texts = Texts, Tables = new(Tables) }; if (name.StartsWith("db\\")) { var n = Schema.Norm(name.Split('\\')[1]); w.Tables[n] = Tables[n].Select(x => x.file == name ? (name, Table.Parse(n, bytes)) : x).ToList(); } return w; }
+    public World With(string name, byte[] bytes) { var p = new Pack { File = Pack.File, Flags = Pack.Flags, Stamp = Pack.Stamp, DataEnd = Pack.DataEnd, Length = Pack.Length, Entries = Pack.Entries.Select(e => e.Name == name ? new Entry { Name = name, Bytes = bytes } : e).ToList() }; var w = new World { Pack = p, Texts = Texts, Tables = new(Tables) }; if (name.StartsWith("db\\")) { var n = Schema.Norm(name.Split('\\')[1]); w.Tables[n] = Tables[n].Select(x => x.file == name ? (name, Table.Parse(n, bytes)) : x).ToList(); }
+        // what was looked up in the tables that stay as they are holds there too
+        var changed = name.StartsWith("db\\") ? Schema.Norm(name.Split('\\')[1]) : ""; foreach (var (k, v) in mine) if (k != changed) w.mine[k] = v; foreach (var (k, v) in mineBy) if (!k.StartsWith(changed + ".")) w.mineBy[k] = v; foreach (var (k, v) in values) if (!k.StartsWith(changed + ".")) w.values[k] = v; return w; }
     public IEnumerable<Row> Mine(string table) => Tables.TryGetValue(Schema.Norm(table), out var l) ? l.SelectMany(x => x.t.Rows) : Enumerable.Empty<Row>();
     readonly ConcurrentDictionary<string, Dictionary<string, Row>> mine = new();
     /// <summary>The row the game would use: the mod's before the vanilla one.</summary>

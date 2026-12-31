@@ -10,10 +10,40 @@
   `ap_riderposition_01`. (vanilla files)
 - The Gyrocopter's variant has slots `base`, `weapon`, `head`, `body`: a new gun is a mesh rigged to `gyrocopter01` in the slot
   `weapon`. Vanilla has two guns and an obsidian skin. (vanilla files)
-- The Goblin-Hewer runs on **tracks** in the game: its skeleton `hewer01` has 22 and more `SKL_M_track_..` bones. So tracked Dwarf
-  machines exist in vanilla. It belongs to Thrones of Decay. (vanilla files)
-- `art\campaign\ships\...\dwf_monitor_ship_01` and `dwf_dreadnaught_ship_01` are Dwarf ironclads made for the campaign map, and
+- The Goblin-Hewer stands on four **wheels**. The `SKL_M_track_..` bones of its skeleton `hewer01` move the drive chains, which never touch
+  the ground: it is no example of a tracked machine. It belongs to Thrones of Decay. (vanilla files, seen in `shot`)
+- **The Dwarf battering ram is a tank hull in all but name**: closed, armoured, two chimneys, a king's face, a hatch in the roof.
+  `rigidmodels\buildings\dwf_batteringram\dwf_batteringram_piece01_destruct01.rigid_model_v2`, textures `warmachines\tex\dwf_siege_*`, no
+  DLC. As a siege vehicle it has no engine or gun of its own. (vanilla data, seen in `shot`)
+- `art\campaign\ships\...\dwf_monitor_ship_01` and `dwf_dreadnaught_ship_01` are Dwarf ironclads made for the campaign map: coarse, but with
+  their own textures (`art\campaign\ships\tex\dwarf_ship_*`), turrets and chimneys. And
   `dwf_thunderbarge_harpoon_01` is a harpoon with a skeleton that no unit uses. (vanilla files, seen in `shot`)
 - One unit per combination of parts works: Imperial Tank Workshop ships 18,865 generated units, 890 MB, most of it one merged model per
   hull. Its author keeps them out of effect tooltips, because long lists freeze the screen. (its pack and Workshop page, 2026-12)
+- **How the Steam Tank fights in a melee**: its hull plays `wm_steamtank01_attack_02`, a ring of steam (`SPLASH_ATTACK`, 7 m, all round) with the figures of the
+  land unit's melee weapon, every `melee_attack_interval`; `collision_attack_max_targets` is what it rams; and riders whose personality has
+  `autonomous_rider_can_shoot_in_melee` go on shooting (the turret has it, the cannon in the bow has not). Its guns have a `minimum_range` of 5. Tanks of ours
+  with a silent gun in the bow and guns from 0 m did nothing in a melee. (vanilla data; which of the two it was is open, 2026-12-30)
 - DLC flags are strings such as `TW_WH3_THRONES_OF_DECAY_DWF` for `cm:is_dlc_flag_enabled`. (vanilla scripts)
+- Older models (buildings, siege machines, campaign ships) name a `_diffuse.dds` that the game no longer ships: read `_base_colour.dds` and
+  `_material_map.dds` beside it. (vanilla files; seen for `dwf_siege` and
+  `dwarf_ship`)
+- The Steam Tank's skeleton `steamtank01` has bones for four wheels (`wheel_left_0/1`, `wheel_right_0/1`), pistons, turbine and exhaust. A
+  wheel rigged to them should turn with the vanilla animations; not seen in game yet. (vanilla files)
+- The Workshop mod Dwarf Steam Tank (2884798300, zerg93) is the vanilla Dwarf ram on the Steam Tank's skeleton: that way works in game. Its
+  own wheels stand still, and it has no animation of its own. The author wrote under it on 2022-11-06 that others may "use/alter my custom
+  assets"; its banners come from another author's mod. (its Workshop page, 2026-12-30)
+- **An effect can swap the gun of one rider** while the campaign runs: `unit_missile_weapon_junctions` (unit, weapon,
+  `battle_entity_stats_override` = the rider's stats) and `effect_bonus_value_missile_weapon_junctions` (`enable`). Vanilla does it for the
+  Steam Tank's cannon and the Thunderbarge's cannons and bombs. The model does not change. (vanilla data, 9.0.4, not tried in a mod yet)
+- **The Thunderbarge has no bomb ability.** Four riders at `ap_bomb_bay_...` throw `wh3_dlc25_dwf_thunderbarge_bomb`, all with the `battle_entity_stats` of one row (`wh3_dlc25_dwf_veh_thunderbarge_bomb`). An effect gives them another
+  weapon through `effect_bonus_value_missile_weapon_junctions` and a row of `unit_missile_weapon_junctions` with that `battle_entity_stats_override`; a copy of the unit needs its own rows of both, or the game's own effects
+  (`..._flaming_cannon_shots_thunderbarge`, `..._spirit_of_grungni_flaming_bombs`) pass it by. (vanilla data; our bombs not seen in the game yet)
+- **Several guns on one flyer: a mount with riders.** Vanilla's own proof for a squad is the Skycutter of the High Elves (`wh3_dlc27_hef_veh_skycutter_bows`, `..._bolt_thrower`): `num_mounts` 4, `category` war_beast, two or three
+  `autonomous_rider` rows to a machine, `num_men` = `max_men_per_ship` = all riders of all machines. The land unit needs no `primary_missile_weapon` of its own (the Rotting Prometheans' gunnery mob has none either). A Gyrocopter or a Gyrobomber
+  is a "man" with a skeleton in vanilla and has no points: it wants a row in `mounts` with its entity and movements, and a tech file with the points. (vanilla data, 9.0.4; ours not seen in the game yet)
+- **The same personality may ride a unit only once**: the key of `land_units_to_battle_personalities_junctions` is personality and land unit. Two guns alike on one machine want a personality each; so one per gun and point.
+- **Ammunition belongs to the unit, not to the gun**: `primary_ammo` and `secondary_ammo` of the land unit, counted in shots; `use_secondary_ammo_pool` of the missile weapon says from which. Riders with a slow and a fast gun on one machine: give
+  each kind its store, or the fast one empties the slow one's. (vanilla data)
+- The bombs of a Gyrobomber are an ability that starts from the machines (`activaters_entities`): riders that take the place of the gun leave it as it is. (vanilla data; not seen in the game yet)
+- Room on the Thunderbarge, in metres of the mesh (x to its right, y up, z ahead): four of the crew at each side at x 1.7, y 1.91, z 2.9 / 1.5 / -0.1 / -1.5, a cannon at x 1.54, y 1.2, z 5.75; four men on the forecastle at y 3.59; captain, stoker and lookout at z -3.8 to -5.3.

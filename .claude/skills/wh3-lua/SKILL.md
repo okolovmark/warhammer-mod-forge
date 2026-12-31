@@ -6,7 +6,8 @@ description: "Campaign scripts of a WARHAMMER III mod: Lua 5.1, start and load, 
 # Scripts
 
 Files in `files/script/campaign/mod/<slug>.lua` load by themselves in every campaign. The language is Lua 5.1: no `goto`, no `//`, no
-`\x41`. The API: `./forge api <regex>`. How the game itself does it: `./forge grep <text> ^script`.
+`\x41`. In the game `math.huge` is nil and
+`string.find` looks for plain text only, with at most three arguments: a fourth can crash the game. Patterns: `string.match`, `string.find_lua`. The API: `./forge api <regex>`. How the game itself does it: `./forge grep <text> ^script`.
 
 ## The frame
 

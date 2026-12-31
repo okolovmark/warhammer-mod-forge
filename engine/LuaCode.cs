@@ -8,6 +8,8 @@ public class LuaFacts {
     /// <summary>A method call: receiver is its name when it is one plain name; Open: the last argument may be several values.</summary>
     public record Site(string Receiver, string Method, int Line, int Args, bool Open, string[] Literals);
     public List<Site> Sites = new();
+    /// <summary>A call into one of Lua's own libraries, string.find(...): the receiver is the library.</summary>
+    public List<Site> Library = new();
     public List<LuaCode.Tok> Toks;
 }
 
@@ -73,11 +75,11 @@ public class LuaCode {
     bool Closes(int a) { int d = 0; for (int i = a; i < p; i++) { if (toks[i].Kind != K.Op) continue; if (toks[i].S == "(") d++; else if (toks[i].S == ")" && --d == 0) return i == p - 1; } return false; }
     // a primary expression with its suffixes; true when it ends in a call; plain: nothing but one name, not read yet
     bool Suffixed(out bool plain) {
-        plain = false; bool call = false; var first = T; int start = p;
+        plain = false; bool call = false; var first = T; int start = p; string field = null;
         if (Take("(")) { Exp(); Need(")"); } else { if (T.Kind != K.Name) throw new Err(T.Line, $"unexpected '{T.S}'"); p++; plain = true; }
         while (true) {
             if (Is(".") || Is("[") || Is(":") || Is("(") || Is("{") || T.Kind == K.String) { if (plain) { Read(first.S, first.Line); plain = false; if (Is("(")) f.Calls.Add(new(first.S, first.Line)); } } else break;
-            if (Take(".")) { Name(); call = false; } else if (Take("[")) { Exp(); Need("]"); call = false; } else { int l = T.Line; string method = null; bool direct = p == start + 1; if (Take(":")) { l = T.Line; method = Name(); f.Methods.Add(new(method, l)); } var (n, open, lit) = Args(); if (method != null) f.Sites.Add(new(direct ? first.S : null, method, l, n, open, lit)); call = true; }
+            if (Is(".")) { bool own = p == start + 1; p++; var name = Name(); field = own ? name : null; call = false; } else if (Take("[")) { Exp(); Need("]"); call = false; } else { int l = T.Line; string method = null; bool direct = p == start + 1; if (Take(":")) { l = T.Line; method = Name(); f.Methods.Add(new(method, l)); } var (n, open, lit) = Args(); if (method != null) f.Sites.Add(new(direct ? first.S : null, method, l, n, open, lit)); else if (field != null) f.Library.Add(new(first.S, field, l, n, open, lit)); field = null; call = true; }
         }
         return call; }
     (int n, bool open, string[] literals) Args() { if (T.Kind == K.String) { f.Strings.Add(new(T.S, T.Line)); return (1, false, new[] { toks[p++].S }); } if (Is("{")) { TableCtor(); return (1, false, new string[1]); } int l = T.Line; Need("("); (int, bool, string[]) r = (0, false, Array.Empty<string>()); if (!Is(")")) r = ArgList(); Need(")", l); return r; }

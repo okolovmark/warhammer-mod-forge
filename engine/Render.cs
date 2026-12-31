@@ -50,10 +50,12 @@ public static class Files {   // the mod's own files shadow the game's
     static ConcurrentDictionary<string, Img> tex = new();
     public static Img Tex(string n) => tex.GetOrAdd(Norm(n), k => { try { var b = Get(k); return b == null ? null : Dds.Decode(b); } catch { return null; } });
     public static string Base(string material, string slot = "base_colour") { var b = Get(material); if (b == null) return null; var m = Regex.Match(System.Text.Encoding.UTF8.GetString(b), @"t_xml_" + slot + @"</slot>\s*<source>([^<]+)<"); return m.Success ? m.Groups[1].Value : null; }
+    // a model without a wsmodel names its textures itself; the older ones (buildings, siege machines, campaign ships) still say _diffuse, which the game ships as _base_colour and _material_map
+    public static string Old(Mesh m, string slot) { if (slot == "base_colour" && m.Tex.FirstOrDefault(z => z.type == 27).path is { Length: > 0 } b) return b; var d = m.Tex.FirstOrDefault(z => z.type == 0).path; if (string.IsNullOrEmpty(d)) return null; var n = Regex.Replace(d, @"_diffuse(?=\.dds$)", "_" + slot, RegexOptions.IgnoreCase); return n != d && Get(n) != null ? n : slot == "base_colour" ? d : null; }
     public static List<Part> Model(string path, Matrix4x4? x = null, int lod = 0) {
         var X = x ?? Matrix4x4.Identity; var r = new List<Part>(); string geo = path; Dictionary<(int, int), string> mats = new();
         if (path.EndsWith(".wsmodel")) { var s = System.Text.Encoding.UTF8.GetString(Get(path) ?? throw new Exception("no " + path)); geo = Regex.Match(s, "<geometry>([^<]+)<").Groups[1].Value; foreach (Match m in Regex.Matches(s, "part_index=\"(\\d+)\" lod_index=\"(\\d+)\">([^<]+)<")) mats[(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))] = m.Groups[3].Value; }
-        var rm = Rmv2.Parse(Get(geo) ?? throw new Exception("no " + geo)); int i = 0; foreach (var me in rm.Lods[lod]) { string t = mats.TryGetValue((i, lod), out var mt) ? Base(mt) : me.Tex.FirstOrDefault(z => z.type == 27).path; string mm = mt != null ? Base(mt, "material_map") : null; r.Add(new Part { M = me, X = X, Tex = t == null ? null : Tex(t), Mat = mm == null ? null : Tex(mm), Cut = (mt ?? "").Contains("alpha_on") }); i++; }
+        var rm = Rmv2.Parse(Get(geo) ?? throw new Exception("no " + geo)); int i = 0; foreach (var me in rm.Lods[lod]) { string t = mats.TryGetValue((i, lod), out var mt) ? Base(mt) : Old(me, "base_colour"); string mm = mt != null ? Base(mt, "material_map") : Old(me, "material_map"); r.Add(new Part { M = me, X = Matrix4x4.CreateTranslation(me.Pivot) * X, Tex = t == null ? null : Tex(t), Mat = mm == null ? null : Tex(mm), Cut = (mt ?? "").Contains("alpha_on") }); i++; }
         return r;
     }
 }

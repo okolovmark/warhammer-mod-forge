@@ -32,13 +32,13 @@ public class Parts : IModBuild {
 ```
 
 `CloneUnit` copies both rows, texts, variant and every table that says what the unit is: military groups, sets, abilities, riders,
-attrition, the DLC it belongs to (`Mod.UnitLinks`). It leaves out where the unit is met: buildings, garrisons, custom battle, story
+attrition (`Mod.UnitLinks`). It leaves out where the unit is met: buildings, garrisons, custom battle, story
 armies. Leave a table out with `skip:`. Then `./forge diff <slug> <base> <new>` shows what differs, and nothing else may.
 
 `Clone` copies one row and remembers its base, so the `link` rule can say what a copy misses. `CloneLinks` copies the rows of one
 junction table. `m.Id(table, column, salt)` gives a free number for
 an id column. `m.Table(t)`, `m.Vanilla(t, key)`, `m.Replace(...)`, `m.File(path, bytes or text)` do what they say. The build must give
-the same bytes every time: no clock, no unseeded random.
+the same bytes every time: no clock, no unseeded random. Only the time of the build in the pack's header differs, and the forge writes it.
 
 ## The unit, table by table
 
@@ -55,7 +55,7 @@ the same bytes every time: no clock, no unseeded random.
 | `building_units_allowed` | recruitment from a building |
 | `mercenary_unit_groups` + `mercenary_pool_to_groups_junctions` | recruitment from a pool |
 | `campaign_map_attrition_unit_immunities` | attrition |
-| `main_unit_ownership_content_pack_junctions` | the game or DLC a unit belongs to; `CloneUnit` hands it on |
+| `main_unit_ownership_content_pack_junctions` | the game or DLC a unit belongs to. **Never in a mod**: the game closes at the start |
 | `unit_banner_unit_height_offsets`, `unit_to_unit_list_junctions` | the banner's height; lists that caps and alliances use |
 | `units_custom_battle_permissions` | custom battles |
 

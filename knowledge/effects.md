@@ -11,3 +11,14 @@
 - A script puts a permanent bundle on a faction with `cm:apply_effect_bundle(key, faction, 0)`. (vc-morghasts, seen in game)
 - `faction_military_group` is not the culture: factions of one race can have a group of their own (Neferata, Sartosa, Arkhan, Elspeth,
   Reikland). A permission row for the main group leaves them out. (vc-morghasts bug report, 2026-12)
+- **An upgrade can belong to one hired unit**: `unit_purchasable_effects` (an effect bundle with a cost) and `unit_purchasable_effect_sets` (which units may have it). A script gives it with
+  `cm:faction_purchase_unit_effect(faction, unit, effect)`, the effect taken from `unit:get_unit_purchasable_effects()`. Greenskin scrap and Throt's Flesh Lab work so, with the scope
+  `character_to_character_own`; Throt lowers even the upkeep of one unit (`wh2_dlc16_unit_upkeep`, `upkeep_mod` on `all_units`). **It works for Dwarfs too**: armour, spell
+  resistance, upkeep, an attribute and an ability, each on one of three equal units, through effects on a unit set of our own; the turn and a load keep them, and the unit's card shows a
+  badge with the list. A unit that could still buy something wears a blinking arrow; nothing in the Dwarfs' interface lets the player buy (the panel for it is made for Greenskins and Wood
+  Elves). `cm:faction_set_unit_purchasable_effect_lock_state` locks an upgrade for a faction; `unit_purchasable_effect_lock_reasons` holds the text of the lock.
+  (yard probe, seen in game, 2026-12-31; a swapped weapon was not looked at)
+- The shares of upkeep of several upgrades add up with each other, but multiply with a higher `upkeep_cost` in the unit's own row. (arithmetic of the tables)
+- **What a blow or a shot leaves on whom it hits** is `melee_weapons.contact_phase` and `projectiles.contact_stat_effect`: a row of `special_ability_phases` with its `duration`, and beside it `special_ability_phase_stat_effects` and
+  `special_ability_phase_attribute_effects`. The column takes a group of `special_ability_contact_phase_groups` as well: then a weapon leaves several (vanilla's Handmaidens). Three of them: `wh2_dlc11_unit_contact_disrupted` (ten seconds: no spells,
+  no abilities, physical resistance -10), `wh2_dlc17_unit_contact_dazed` (ten: speed -25 %, melee defence -10), `wh2_dlc16_unit_contact_weakened` (thirty: damage -25 %). (vanilla data)
