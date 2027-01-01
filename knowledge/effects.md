@@ -26,3 +26,5 @@
   anything there nobody has seen. Engines that can brace are the Goblin-Hewer and eight chariots with a character on them. (vanilla data)
 - **What makes recruitment cheaper is mostly local.** `cost_mod` on a unit set comes from salt mines, the Powder Mixer, an edict and the Underdeeps for one province, or from a lord for one army (but for Grombindal's Eager Kin, 5 to 15 % for all armies); a script cannot ask for it (`bonus_values()` has no unit sets). A price that a script takes knows nothing
   of it. (vanilla data and documentation)
+- **Runes and upgrades that change a gun's shells** are rows of `unit_missile_weapon_junctions` (unit, missile weapon) that an effect turns on through `effect_bonus_value_missile_weapon_junctions`. Where the gun is a rider, as on the Steam Tank and the Thunderbarge, `battle_entity_stats_override` names the
+  rider's stats. Who may carry a rune is `banners_permitted_unit_sets`. A battery has the same rows a second time without an effect: nothing turns those on. (vanilla data)
