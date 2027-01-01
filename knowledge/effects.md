@@ -24,3 +24,5 @@
   no abilities, physical resistance -10), `wh2_dlc17_unit_contact_dazed` (ten: speed -25 %, melee defence -10), `wh2_dlc16_unit_contact_weakened` (thirty: damage -25 %). (vanilla data)
 - **Charge defence asks for bracing.** `charge_defense` is "When bracing, this unit negates the charge bonus of any attacker"; of 199 vanilla units with it 198 have `land_units.can_brace`. Vanilla's "Dig In!" gives it to organ guns and flame cannons too, which cannot brace: whether it does
   anything there nobody has seen. Engines that can brace are the Goblin-Hewer and eight chariots with a character on them. (vanilla data)
+- **What makes recruitment cheaper is mostly local.** `cost_mod` on a unit set comes from salt mines, the Powder Mixer, an edict and the Underdeeps for one province, or from a lord for one army; a script cannot ask for it (`bonus_values()` has no unit sets). A price that a script takes knows nothing
+  of it. (vanilla data and documentation)

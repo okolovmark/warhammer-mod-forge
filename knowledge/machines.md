@@ -47,3 +47,4 @@
   each kind its store, or the fast one empties the slow one's. (vanilla data)
 - The bombs of a Gyrobomber are an ability that starts from the machines (`activaters_entities`): riders that take the place of the gun leave it as it is. (vanilla data; not seen in the game yet)
 - Room on the Thunderbarge, in metres of the mesh (x to its right, y up, z ahead): four of the crew at each side at x 1.7, y 1.91, z 2.9 / 1.5 / -0.1 / -1.5, a cannon at x 1.54, y 1.2, z 5.75; four men on the forecastle at y 3.59; captain, stoker and lookout at z -3.8 to -5.3.
+- **Every rider brings a full load.** In battle a unit starts with `primary_ammo` times its men (`unit:starting_ammo()`): 285 times 12 for four Gyrobombers with three guns each, 240 times 29 for a Thunderbarge with her crew, 480 times 24 for a company in steam suits. (seen in game, 2027-01-01)
