@@ -15,6 +15,8 @@ string.find = function(...) local s, text, from = ...
 	return string.find_lua(s, text, from or 1, true) end
 string.starts_with = function(s, with) return string.sub(s, 1, #with) == with end
 string.ends_with = function(s, with) return string.sub(s, -#with) == with end
+-- the game's own too (lib_lua_extensions.lua): a copy of a table with all the tables in it
+table.copy = function(t, seen) seen = seen or {} local c = {} seen[t] = c for k, v in pairs(t) do c[k] = type(v) == "table" and (seen[v] or table.copy(v, seen)) or v end return c end
 
 local function kind(v) local t = type(v); if t == "table" and rawget(v, "__is") then return rawget(v, "__is") end return t end
 local function show(v) if type(v) == "string" then return '"' .. v .. '"' end if type(v) == "table" and rawget(v, "__is") then return rawget(v, "__is") .. " " .. tostring(rawget(v, "__name")) end return tostring(v) end
@@ -60,7 +62,7 @@ local function recruit(key) return { key = key, rank = 0, hp = 100, upgrades = {
 local ROOM = 19
 local function new_faction(o)
 	local rec = __find("factions", o.name); if not rec then error("game.start: no faction '" .. tostring(o.name) .. "' in the factions table", 4) end
-	local f = { name = o.name, subculture = rec.subculture, culture = (__find("cultures_subcultures", rec.subculture) or {}).culture, human = o.human or false, treasury = o.treasury or 10000, pool = {}, order = {}, bundles = {}, custom = {}, resources = {}, locked = {}, army = {}, guards = {}, lost = {}, lent = {}, queue = {}, buildings = {}, camp = {}, general = recruit("general"), dlc = {}, cqi = o.cqi, dead = o.dead or false }
+	local f = { name = o.name, subculture = rec.subculture, culture = (__find("cultures_subcultures", rec.subculture) or {}).culture, human = o.human or false, treasury = o.treasury or 10000, pool = {}, order = {}, bundles = {}, custom = {}, resources = {}, locked = {}, army = {}, guards = {}, lost = {}, lent = {}, queue = {}, buildings = {}, camp = {}, general = recruit("general"), missions = {}, rituals = {}, ancillaries = {}, lords = {}, dlc = {}, cqi = o.cqi, dead = o.dead or false }
 	for _, d in ipairs(o.dlc or {}) do f.dlc[d] = true end for k, v in pairs(o.resources or {}) do if not __find("pooled_resources", k) then error("game.start: no pooled resource '" .. k .. "'", 4) end f.resources[k] = v end
 	f.face = object("faction", o.name, "FACTION_SCRIPT_INTERFACE", {
 		name = function() return f.name end, subculture = function() return f.subculture end, culture = function() return f.culture end, is_human = function() return f.human end, is_dead = function() return f.dead end, is_null_interface = function() return false end,
@@ -97,6 +99,31 @@ local function savable(v, path, seen)
 end
 local function timer(set, fn, delay, name, again) if type(fn) ~= "function" then error("a callback must be a function, got " .. show(fn), 4) end set[#set + 1] = { fn = fn, at = S.time + delay, every = again and delay or nil, name = name } end
 local function drop(set, name) for i = #set, 1, -1 do if set[i].name == name then table.remove(set, i) end end end
+
+-- ---------------------------------------------------------------- the map and missions
+-- a region belongs to who was told so with game.own, else to the first faction nobody plays
+local province_of
+local function region_of(key) if not __find("regions", key) then return false end return object("region", key, "REGION_SCRIPT_INTERFACE", { name = function() return key end, is_null_interface = function() return false end, is_abandoned = function() return false end, province_name = function() return (__all("region_to_province_junctions", "region", key)[1] or {}).province end,
+	province = function() return province_of((__all("region_to_province_junctions", "region", key)[1] or {}).province) or NULL end, owning_faction = function() local k = S.owners[key] if not k then for _, n in ipairs(S.turn_order) do if not k and not S.factions[n].human then k = n end end end return k and S.factions[k].face or NULL end }) end
+function province_of(key) if not __find("provinces", key) then return false end return object("province", key, "PROVINCE_SCRIPT_INTERFACE", { key = function() return key end, is_null_interface = function() return false end, regions = function() local l = {} for _, r in ipairs(__all("region_to_province_junctions", "province", key)) do l[#l + 1] = region_of(r.region) end return list("region_list", l) end }) end
+-- the window that a message opens for a player. One that is switched off is lost, not kept for later
+local function muted(event) local row = __find("event_feed_events", event) if not row then error("no message '" .. tostring(event) .. "' in event_feed_events", 3) end return S.muted["||" .. event] or S.muted["|" .. row.subcategory .. "|"] or false end
+local function message(f, event, about) if f.human and not muted(event) then S.messages[#S.messages + 1] = { faction = f.name, event = event, about = about } end end
+-- a mission as the library writes it: its key, its objectives and what it pays. What the payload has beyond bundles and resources is an error here, not silence
+local function issue_mission(k, text)
+	local f, key = need(k, "trigger_custom_mission_from_string"), string.match(text, "key ([%w_]+)") if not key or not __find("missions", key) then error("trigger_custom_mission_from_string: no mission '" .. tostring(key) .. "' in missions", 4) end if f.missions[key] and f.missions[key].status == "ACTIVE" then error("trigger_custom_mission_from_string: '" .. key .. "' is active already, the game would have it twice", 4) end
+	local m = { status = "ACTIVE", objectives = {}, bundles = {}, resources = {}, text = text } for kind_of, rest in string.gmatch(text, "objective{type ([%u_]+);([^{}]*)}") do local says = string.match(rest, "override_text ([%w_]+)") if says and not __text(says) then error("trigger_custom_mission_from_string: no text '" .. says .. "'", 4) end m.objectives[#m.objectives + 1] = { type = kind_of, script_key = string.match(rest, "script_key ([%w_]+)"), text = says, done = false } end
+	if #m.objectives == 0 then error("trigger_custom_mission_from_string: '" .. key .. "' has no objective", 4) end local pays = false
+	for block in string.gmatch(text, "[;}]payload(%b{})") do local left = string.sub_lua(block, 2, -2) left = string.gsub(left, "effect_bundle{bundle_key ([%w_]+);turns (%d+);}", function(b, t) if not __find("effect_bundles", b) then error("a mission pays the effect bundle '" .. b .. "', which is not there", 0) end m.bundles[b] = tonumber(t) pays = true return "" end)
+		left = string.gsub(left, "faction_pooled_resource_transaction{resource ([%w_]+);factor ([%w_]+);amount (%-?%d+);context absolute;}", function(r, factor, n) m.resources[#m.resources + 1] = { key = r, factor = factor, amount = tonumber(n) } pays = true return "" end) if string.match(left, "%w") then error("sim.lua does not know what the mission '" .. key .. "' pays: " .. left, 4) end end
+	if not pays then error("trigger_custom_mission_from_string: '" .. key .. "' pays nothing, the game does not take it", 4) end
+	f.missions[key] = m message(f, "faction_event_mission_issued", key) fire("MissionIssued", context({ mission = object("mission", key, "CAMPAIGN_MISSION_SCRIPT_INTERFACE", { mission_record_key = function() return key end, faction = function() return f.face end, is_null_interface = function() return false end }), faction = f.face })) return true
+end
+local ENDS = { SUCCEEDED = { "MissionSucceeded", "faction_event_mission_success" }, CANCELLED = { "MissionCancelled", "faction_event_mission_aborted" } }
+local function end_mission(f, key, status) local m, how = f.missions[key], ENDS[status] if not how then error("sim.lua does not simulate the mission status '" .. tostring(status) .. "'", 4) end if not m or m.status ~= "ACTIVE" then return false end m.status = status
+	if status == "SUCCEEDED" then for b, t in pairs(m.bundles) do f.bundles[b] = t end for _, r in ipairs(m.resources) do S.globals.cm:faction_add_pooled_resource(f.name, r.key, r.factor, r.amount) end end
+	message(f, how[2], key) fire(how[1], context({ mission = object("mission", key, "CAMPAIGN_MISSION_SCRIPT_INTERFACE", { mission_record_key = function() return key end, faction = function() return f.face end, is_null_interface = function() return false end }), faction = f.face })) return true end
+local function face_of(v, what) if kind(v) ~= "faction" then error(what .. " takes a faction object, not its name, got " .. show(v), 4) end return need(rawget(v, "__name"), what) end
 
 local function make_cm()
 	return object("cm", "cm", "cm", { __open = true,
@@ -140,6 +167,23 @@ local function make_cm()
 			if not __find("main_units", unit) then error("add_unit_to_faction_mercenary_pool: no unit '" .. unit .. "' in main_units", 4) end if not __find("recruitment_sources", source) then error("add_unit_to_faction_mercenary_pool: no recruitment source '" .. source .. "'", 4) end if not __find("mercenary_unit_groups", group) then error("add_unit_to_faction_mercenary_pool: no mercenary unit group '" .. group .. "'", 4) end
 			if f.pool[unit] then return end f.pool[unit] = { count = math.min(count, max), max = max, source = source, chance = chance, per_turn = per_turn } f.order[#f.order + 1] = unit end,   -- an entry once made never changes: a second call does nothing
 		add_units_to_faction_mercenary_pool = function(cqi, unit, n) model_change("add_units_to_faction_mercenary_pool") local f = by_cqi(cqi, "add_units_to_faction_mercenary_pool") local p = f.pool[unit] if not p then error("add_units_to_faction_mercenary_pool: '" .. unit .. "' is not in the pool of " .. f.name .. " yet", 4) end p.count = math.min(p.count + n, p.max) end,
+		get_human_factions_of_culture = function(c) local h = {} for _, k in ipairs(S.turn_order) do if S.factions[k].human and S.factions[k].culture == c then h[#h + 1] = k end end return h end, get_human_factions_of_subculture = function(c) local h = {} for _, k in ipairs(S.turn_order) do if S.factions[k].human and S.factions[k].subculture == c then h[#h + 1] = k end end return h end,
+		get_region = region_of, get_province = province_of,
+		-- the library registers a mission with a scripted objective when it is issued, and every registered one again at a load (lib_campaign_manager.lua)
+		register_mission_manager = function(mm) local id = mm.faction_name .. " " .. mm.mission_key if S.managers[id] then error("script_error: register_mission_manager() called but the mission manager " .. id .. " is already registered", 4) end S.managers[id] = true return true end,
+		-- missions (wh3_campaign_grudges_legendary.lua, lib_campaign_mission_manager.lua). Whether the game pays before or after MissionSucceeded nobody has seen: here before
+		trigger_custom_mission_from_string = function(k, text) model_change("trigger_custom_mission_from_string") return issue_mission(k, text) end, cancel_custom_mission = function(k, key) model_change("cancel_custom_mission") end_mission(need(k, "cancel_custom_mission"), key, "CANCELLED") end,
+		mission_is_active_for_faction = function(face, key) local m = face_of(face, "mission_is_active_for_faction").missions[key] return m ~= nil and m.status == "ACTIVE" end,
+		set_active_mission_status_for_faction = function(who, key, status) model_change("set_active_mission_status_for_faction") end_mission(type(who) == "string" and need(who, "set_active_mission_status_for_faction") or face_of(who, "set_active_mission_status_for_faction"), key, status) end,
+		complete_scripted_mission_objective = function(k, key, script_key, ok) model_change("complete_scripted_mission_objective") local f = need(k, "complete_scripted_mission_objective") local m, left = f.missions[key], 0 if not m then return end for _, o in ipairs(m.objectives) do if o.script_key == script_key and ok then o.done = true end if not o.done then left = left + 1 end end if left == 0 then end_mission(f, key, "SUCCEEDED") end end,
+		-- "we had a single save file where something disabled the event feed events and never enabled them" (lib_campaign_manager.lua): what is switched off stays so in the save
+		disable_event_feed_events = function(off, category, sub, event) model_change("disable_event_feed_events") S.muted[(category or "") .. "|" .. (sub or "") .. "|" .. (event or "")] = off and true or nil end,
+		add_event_restricted_building_record_for_faction = function(b, k, reason) model_change("add_event_restricted_building_record_for_faction") if not __find("building_levels", b) then error("add_event_restricted_building_record_for_faction: no building '" .. b .. "' in building_levels", 4) end need(k, "add_event_restricted_building_record_for_faction").locked[b] = reason or true end,
+		remove_event_restricted_building_record_for_faction = function(b, k) model_change("remove_event_restricted_building_record_for_faction") need(k, "remove_event_restricted_building_record_for_faction").locked[b] = nil end,
+		unlock_ritual = function(face, key) model_change("unlock_ritual") if not __find("rituals", key) then error("unlock_ritual: no ritual '" .. key .. "'", 4) end face_of(face, "unlock_ritual").rituals[key] = true end,
+		add_ancillary_to_faction = function(face, key) model_change("add_ancillary_to_faction") if not __find("ancillaries", key) then error("add_ancillary_to_faction: no ancillary '" .. tostring(key) .. "'", 4) end local a = face_of(face, "add_ancillary_to_faction").ancillaries a[#a + 1] = key end,
+		spawn_character_to_pool = function(k, _, _, _, _, _, _, _, subtype) model_change("spawn_character_to_pool") if not __find("agent_subtypes", subtype) then error("spawn_character_to_pool: no agent subtype '" .. tostring(subtype) .. "'", 4) end local l = need(k, "spawn_character_to_pool").lords l[#l + 1] = subtype end,
+		add_saving_game_callback = function(fn) S.saving[#S.saving + 1] = fn end, add_loading_game_callback = function(fn) S.loading[#S.loading + 1] = fn end, save_named_value = function(k, v) S.named[k] = savable(v, k) end, load_named_value = function(k, default) if S.named[k] == nil then return default end return savable(S.named[k], k) end,
 		add_first_tick_callback = function(fn) S.first_tick[#S.first_tick + 1] = fn end, add_first_tick_callback_new = function(fn) if S.new_game then S.first_tick[#S.first_tick + 1] = fn end end, add_pre_first_tick_callback = function(fn) table.insert(S.first_tick, 1, fn) end, add_post_first_tick_callback = function(fn) S.first_tick[#S.first_tick + 1] = fn end,
 		callback = function(fn, t, name) timer(S.timers, fn, t, name) end, repeat_callback = function(fn, t, name) timer(S.timers, fn, t, name, true) end, remove_callback = function(name) drop(S.timers, name) end,
 		real_callback = function(fn, ms, name) timer(S.timers, fn, ms / 1000, name) end, repeat_real_callback = function(fn, ms, name) timer(S.timers, fn, ms / 1000, name, true) end, remove_real_callback = function(name) drop(S.timers, name) end,
@@ -228,25 +272,32 @@ local function globals()
 	g.find_uicomponent = find_component; g.UIComponent = function(a) local c = S.by_address[a] if not c then error("UIComponent: no component at this address", 2) end return c.face end; g.is_uicomponent = function(v) return kind(v) == "uicomponent" end
 	for _, t in ipairs({ "string", "number", "boolean", "function", "table", "nil" }) do g["is_" .. t] = function(v) return type(v) == t end end
 	g.common = { get_localised_string = function(k) return __text(k) or "" end, get_context_value = function() return nil end, call_context_command = function() end }; g.effect = g.common
+	-- the game's own library of missions, read when a script first asks for it
+	setmetatable(g, { __index = function(_, k) if k ~= "mission_manager" then return nil end g.set_class_custom_type = function(c) c.__index = c end g.set_class_tostring = function() end g.set_object_class = function(o, c) return setmetatable(o, c) end g.is_missionmanager = function(v) return type(v) == "table" and getmetatable(v) == rawget(g, "mission_manager") end
+		rawset(g, k, {}) __load("lib_campaign_mission_manager.lua", __file_text("script/_lib/lib_campaign_mission_manager.lua"), g)() return rawget(g, k) end })
 	g.CampaignUI = { TriggerCampaignScriptEvent = function(cqi, text) if type(cqi) ~= "number" or type(text) ~= "string" then error("TriggerCampaignScriptEvent(number faction cqi, string event), got " .. show(cqi) .. ", " .. show(text), 2) end S.queue[#S.queue + 1] = { cqi = cqi, text = text } end }
 	return g
 end
 
 -- ---------------------------------------------------------------- running the game
 local function boot()
-	S.listeners, S.timers, S.first_tick, S.by_address, S.next_address, S.queue, S.in_ui, S.made = {}, {}, {}, {}, 1000, {}, nil, {} S.by_face, S.by_id = {}, {}
+	S.listeners, S.timers, S.first_tick, S.by_address, S.next_address, S.queue, S.in_ui, S.made = {}, {}, {}, {}, 1000, {}, nil, {} S.by_face, S.by_id, S.saving, S.loading = {}, {}, {}, {}
 	S.root = component("root", nil, nil); S.root.root = true; S.root.w, S.root.h = S.screen[1], S.screen[2]
 	for _, path in ipairs(S.ui) do local c = S.root for part in string.gmatch(path, "[^/]+") do local k for _, x in ipairs(c.kids) do if x.id == part then k = x end end c = k or component(part, nil, c) end end
 	S.globals = globals()
-	for _, f in ipairs(__scripts()) do safely(f.name, __load(f.name, f.code, S.globals)) end
+	-- scripts of the game that a mod works with come first, as the game has them: read before any mod, their first tick before the mods'
+	for _, path in ipairs(S.scripts) do safely(path, __load(path, __file_text(path) or error("game.start: no script '" .. path .. "' in the pack or the game"), S.globals)) end if S.begin then S.first_tick[1] = __load("begin", S.begin, S.globals) end
+	if not S.bare then for _, f in ipairs(__scripts()) do safely(f.name, __load(f.name, f.code, S.globals)) end end
+	for _, fn in ipairs(S.loading) do safely("loading the game", fn, {}) end
 	local t = S.first_tick; S.first_tick = {}; for _, fn in ipairs(t) do safely("first tick", fn) end game.settle()
 	-- a new campaign opens with a round and a turn of its own: the game's scripts wait for both with turn_number() == 1. A loaded one goes on in the middle of a turn
 	if S.new_game then fire("WorldStartRound", context({ world = S.model:world() })) fire("FactionTurnStart", context({ faction = S.factions[S.player].face })) game.settle() end
 end
 S = nil; game = { calls = {} }; local click
 --- game.start{ faction = "wh_main_dwf_dwarfs", treasury = 50000, resources = { dwf_oathgold = 200 }, turn = 1, dlc = {"..."}, others = {"..."}, humans = {"..."}, new_game = true }
+--- scripts of the game to run beside the mod's, and what its first tick calls: scripts = { "script/campaign/wh3_campaign_grudges_legendary.lua" }, begin = "legendary_grudges:initialise()". bare = true leaves the mod out until game.install()
 function game.start(o)
-	o = o or {}; S = { calls = {}, desync = {}, warnings = {}, errors = {}, log = {}, saved = {}, factions = {}, turn_order = {}, turn = o.turn or 1, time = 0, seed = o.seed or 42, player = o.faction or "wh_main_dwf_dwarfs", new_game = o.new_game ~= false, campaign = o.campaign or "wh3_main_combi", screen = o.screen or { 1920, 1080 }, ui = o.ui or { "hud_campaign/faction_buttons_docker/button_group_management", "hud_campaign/resources_bar_holder/resources_bar" } }
+	o = o or {}; S = { calls = {}, desync = {}, warnings = {}, errors = {}, log = {}, saved = {}, named = {}, managers = {}, muted = {}, messages = {}, owners = {}, scripts = o.scripts or {}, begin = o.begin, bare = o.bare or false, factions = {}, turn_order = {}, turn = o.turn or 1, time = 0, seed = o.seed or 42, player = o.faction or "wh_main_dwf_dwarfs", new_game = o.new_game ~= false, campaign = o.campaign or "main_warhammer", screen = o.screen or { 1920, 1080 }, ui = o.ui or { "hud_campaign/faction_buttons_docker/button_group_management", "hud_campaign/resources_bar_holder/resources_bar" } }
 	local function add(name, human) if S.factions[name] then return end S.factions[name] = new_faction({ name = name, human = human, treasury = human and o.treasury, resources = human and o.resources, dlc = human and o.dlc, cqi = 10 + #S.turn_order }); S.turn_order[#S.turn_order + 1] = name end
 	S.humans = {}; local seats = o.order or { S.player, unpack(o.humans or {}) }   -- every machine numbers the factions in the same order
 	for _, k in ipairs(seats) do if not S.factions[k] then S.humans[#S.humans + 1] = k add(k, true) end end; for _, k in ipairs(o.others or { "wh_main_emp_empire", "wh2_main_skv_clan_skryre" }) do add(k, false) end
@@ -256,7 +307,7 @@ function game.start(o)
 	if S.new_game then local groups, sets = __mine("mercenary_pool_to_groups_junctions"), {} for _, k in ipairs(S.turn_order) do local f = S.factions[k] for _, r in ipairs(groups) do local ok = (r.faction_requirement or "") == "" or r.faction_requirement == k if (r.subculture_requirement or "") ~= "" and r.subculture_requirement ~= f.subculture then ok = false end
 		local held = false if ok and not sets[r.pool] then sets[r.pool] = __all("faction_to_mercenary_set_junctions", "mercenary_set", r.pool) end for _, set in ipairs(ok and sets[r.pool] or {}) do if (set.faction or "") == "" or set.faction == k then held = true end end
 		if ok and held then local g = __find("mercenary_unit_groups", r.group) f.pool[g.unit_record] = { count = r.initial_unit_count, max = g.max_count, chance = g.chance_to_replenish, per_turn = g.max_replenish_per_turn } f.order[#f.order + 1] = g.unit_record end end end end
-	game.calls, game.warnings, game.desync, game.log = S.calls, S.warnings, S.desync, S.log; S.click = click; boot()
+	game.calls, game.warnings, game.desync, game.log, game.messages = S.calls, S.warnings, S.desync, S.log, S.messages; S.click = click; boot()
 end
 -- orders go through the command queue: they reach the model after the click that sent them
 function game.settle() local n = 0 while #S.queue > 0 do n = n + 1 if n > 100 then error("the script keeps sending itself orders") end local q = table.remove(S.queue, 1) fire("UITrigger", context({ faction_cqi = q.cqi, trigger = q.text })) end end
@@ -275,14 +326,24 @@ function click(c, times)
 end
 function game.end_turn(n) for _ = 1, n or 1 do for _, k in ipairs(S.turn_order) do if S.whose == k then fire("FactionTurnEnd", context({ faction = S.factions[k].face })) game.settle() end if k ~= S.player then S.whose = k fire("FactionTurnStart", context({ faction = S.factions[k].face })) game.settle() fire("FactionTurnEnd", context({ faction = S.factions[k].face })) game.settle() end end
 	S.turn = S.turn + 1 S.new_game = false S.whose = S.player for _, k in ipairs(S.turn_order) do local f = S.factions[k] local left, come = {}, {} for _, q in ipairs(f.queue) do if q.due <= S.turn then come[#come + 1] = q.unit else left[#left + 1] = q end end f.queue = left for _, key in ipairs(come) do game.give(key, 1, k) fire("UnitTrained", context({ unit = hired_unit(f, f.army[#f.army]) })) game.settle() end end fire("WorldStartRound", context({ world = S.model:world() })) fire("FactionTurnStart", context({ faction = S.factions[S.player].face })) game.settle() game.wait(2) end end
-function game.save_and_load() S.new_game = false local keep = {} for k, v in pairs(S.saved) do keep[k] = savable(v, k) end S.saved = keep; boot() end
+function game.save_and_load() S.new_game = false for _, fn in ipairs(S.saving) do safely("saving the game", fn, {}) end local keep = {} for k, v in pairs(S.saved) do keep[k] = savable(v, k) end S.saved = keep; boot() end
+--- The mod is switched on: it runs from the next load
+function game.install() S.bare = false end
+--- The missions of a faction by key: { status = "ACTIVE", objectives = { { type, script_key, text, done } }, bundles = { [key] = turns }, resources = { { key, factor, amount } } }. They change as the game goes on
+function game.missions(k) return S.factions[k or S.player].missions end
+--- The player meets the conditions of a mission
+function game.succeed(key, k) if not end_mission(S.factions[k or S.player], key, "SUCCEEDED") then error("succeed: '" .. tostring(key) .. "' is not active", 2) end game.settle() end
+--- Is this message switched off? "faction_event_mission_success"
+function game.muted(event) return muted(event) end
+--- A region changes hands
+function game.own(region, k) if not __find("regions", region) then error("own: no region '" .. tostring(region) .. "'", 2) end S.owners[region] = k or S.player end
 --- Plays the same on the machine of every human player and compares what the save would hold: game.on_every_machine({ faction = A, humans = { B } }, function() ... end)
 function game.on_every_machine(o, fn)
 	local all, first = { o.faction or "wh_main_dwf_dwarfs" }; for _, k in ipairs(o.humans or {}) do all[#all + 1] = k end; if #all < 2 then error("on_every_machine needs humans = { a second faction }", 2) end
 	local function flat(v, path, out) if type(v) == "table" then for k, x in pairs(v) do flat(x, path .. "." .. tostring(k), out) end else out[path] = v end end
 	for _, who in ipairs(all) do
 		local mine = {}; for k, v in pairs(o) do mine[k] = v end; mine.faction = who; mine.humans = {}; for _, k in ipairs(all) do if k ~= who then mine.humans[#mine.humans + 1] = k end end; mine.order = all
-		game.start(mine); fn(who); local now = {}; flat(S.saved, "saved", now); for k, f in pairs(S.factions) do now[k .. " treasury"] = f.treasury; flat(f.pool, k .. " pool", now); flat(f.bundles, k .. " bundle", now) flat(f.custom, k .. " effects", now) flat(f.resources, k .. " resource", now) flat(f.locked, k .. " locked", now) for i, u in ipairs(f.army) do now[k .. " army " .. i] = u.key .. " " .. u.rank .. " " .. u.hp .. " " .. table.concat(u.upgrades, ",") end end
+		game.start(mine); fn(who); local now = {}; flat(S.saved, "saved", now); for k, f in pairs(S.factions) do now[k .. " treasury"] = f.treasury; flat(f.pool, k .. " pool", now); flat(f.bundles, k .. " bundle", now) flat(f.custom, k .. " effects", now) flat(f.resources, k .. " resource", now) flat(f.locked, k .. " locked", now) flat(f.missions, k .. " mission", now) flat(f.rituals, k .. " ritual", now) flat(f.ancillaries, k .. " ancillary", now) flat(f.lords, k .. " lord", now) for i, u in ipairs(f.army) do now[k .. " army " .. i] = u.key .. " " .. u.rank .. " " .. u.hp .. " " .. table.concat(u.upgrades, ",") end end
 		if not first then first = now else for _, pair in ipairs({ { first, now }, { now, first } }) do for k, v in pairs(pair[1]) do if pair[2][k] ~= v then __expected() error("expect: out of step: " .. k .. " is " .. tostring(first[k]) .. " on the machine of " .. all[1] .. " and " .. tostring(now[k]) .. " on that of " .. who, 0) end end end end
 	end
 	__expected()
