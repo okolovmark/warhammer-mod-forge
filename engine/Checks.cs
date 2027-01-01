@@ -16,13 +16,13 @@ public class Checker {
         ("overwrite", "a vanilla file, row or text is changed only when mod.json says so, with the reason"), ("dup-key", "no key twice in one table"), ("prefix", "every new key and file carries the mod's prefix"),
         ("ref", "every reference to another table finds its row"), ("file-ref", "every file a table names is there"), ("empty", "columns that crash the game when empty are filled"),
         ("value", "words the vanilla data never uses in a column (a typo in an enum)"), ("range", "numbers outside everything vanilla has"), ("id", "numeric ids are not taken"),
-        ("text", "every name and tooltip has its text, tags are closed"), ("unit", "a unit has its card, name, description, permissions and variant"), ("link", "a cloned unit is in the sets, permissions and abilities of its base"),
+        ("text", "every name and tooltip has its text, tags are closed"), ("unit", "a unit has its card, name, description, permissions and variant"), ("building-set", "a chain of buildings has a set that is shown: the game closes on one without"), ("link", "a cloned unit is in the sets, permissions and abilities of its base"),
         ("model", "models, materials, textures, variants and animations: files present, indices and bones in range"), ("image", "pictures decode and have the size the game expects"), ("layout", "UI layouts are valid XML with their images present"),
         ("lua", "scripts: Lua 5.1 syntax, no unknown globals or methods, no leaked globals, keys exist"), ("saves", "nothing a released version put into saves is gone"), ("budget", "size, units and rows within mod.json's budget") };
 
     public List<Finding> Run() {
         var times = Environment.GetEnvironmentVariable("FORGE_TIMES") != null; Action Timed(Action a) => () => { var t = System.Diagnostics.Stopwatch.StartNew(); a(); if (times) Console.WriteLine($"  {t.Elapsed.TotalSeconds:0.0} s  {a.Method.Name}"); };
-        PackCheck(); var parts = new Action[] { Tables, Deletes, Texts, Units, Models, Images, Layouts, Scripts, Saves, Limits, Beams, Riders }.Select(Timed).ToArray(); if (times) foreach (var p in parts) p(); else Parallel.Invoke(parts);   // one by one when timed, so that each time is its own
+        PackCheck(); var parts = new Action[] { Tables, Deletes, Chains, Texts, Units, Models, Images, Layouts, Scripts, Saves, Limits, Beams, Riders }.Select(Timed).ToArray(); if (times) foreach (var p in parts) p(); else Parallel.Invoke(parts);   // one by one when timed, so that each time is its own
         return found.Distinct().OrderBy(f => f.Level).ThenBy(f => f.Check, StringComparer.Ordinal).ThenBy(f => f.Where, StringComparer.Ordinal).ToList(); }
 
     // ---------------------------------------------------------------- the archive
@@ -82,6 +82,10 @@ public class Checker {
 
     // ---------------------------------------------------------------- units
 
+    /// <summary>The interface asks a chain of buildings for its set and reads memory nobody filled when it has none. The program links only a set that is shown, by a row that names the chain itself and does not exclude it (Warhammer3.exe 9.0.6, +0x7432fc).</summary>
+    void Chains() { foreach (var chain in w.Mine("building_chains").Select(r => r.S("key")).Concat(w.Mine("building_chain_availability_sets").Select(r => r.S("building_chain"))).Where(c => c != "").Distinct()) {
+            var rows = w.All("building_set_to_building_junctions", "building_chain", chain).ToList(); if (rows.Any(r => !r.B("exclude") && w.Find("building_sets", r.S("building_set")) is { } set && set.B("show_in_ui"))) continue;
+            Block("building-set", $"chain {chain}", (rows.Count == 0 ? "no row of building_set_to_building_junctions names it" : $"only hidden or excluding sets name it ({string.Join(", ", rows.Select(r => r.S("building_set")))}), and the game does not count those") + ": the interface reads its set from memory nobody filled, and the game closes"); } }
     void Units() {
         var origin = dir != null && File.Exists(Path.Combine(dir.BuildDir, "origins.tsv")) ? File.ReadLines(Path.Combine(dir.BuildDir, "origins.tsv")).Select(l => l.Split('\t')).GroupBy(x => x[0] + "\t" + x[1]).ToDictionary(g => g.Key, g => g.First()[2]) : new();
         var variants = w.Mine("unit_variants").Select(r => r.S("unit")).ToHashSet(); var perms = w.Mine("units_to_groupings_military_permissions").Select(r => r.S("unit")).ToHashSet(); var custom = w.Mine("units_custom_battle_permissions").Select(r => r.S("unit")).ToHashSet();
