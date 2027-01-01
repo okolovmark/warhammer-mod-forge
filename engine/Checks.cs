@@ -83,7 +83,10 @@ public class Checker {
     // ---------------------------------------------------------------- units
 
     /// <summary>The interface asks a chain of buildings for its set and reads memory nobody filled when it has none. The program links only a set that is shown, by a row that names the chain itself and does not exclude it (Warhammer3.exe 9.0.6, +0x7432fc).</summary>
-    void Chains() { foreach (var chain in w.Mine("building_chains").Select(r => r.S("key")).Concat(w.Mine("building_chain_availability_sets").Select(r => r.S("building_chain"))).Where(c => c != "").Distinct()) {
+    void Chains() {
+        // the chains a mod brings or offers, those whose rows it writes, and those of a set it changes: a hidden set takes it from all of them
+        var changed = w.Mine("building_sets").Select(r => r.S("key")).ToHashSet(); var touched = w.Mine("building_set_to_building_junctions").Concat(changed.Count == 0 ? [] : Vanilla.Table("building_set_to_building_junctions").Rows.Where(r => changed.Contains(r.S("building_set"))));
+        foreach (var chain in w.Mine("building_chains").Select(r => r.S("key")).Concat(w.Mine("building_chain_availability_sets").Concat(touched).Select(r => r.S("building_chain"))).Where(c => c != "").Distinct()) {
             var rows = w.All("building_set_to_building_junctions", "building_chain", chain).ToList(); if (rows.Any(r => !r.B("exclude") && w.Find("building_sets", r.S("building_set")) is { } set && set.B("show_in_ui"))) continue;
             Block("building-set", $"chain {chain}", (rows.Count == 0 ? "no row of building_set_to_building_junctions names it" : $"only hidden or excluding sets name it ({string.Join(", ", rows.Select(r => r.S("building_set")))}), and the game does not count those") + ": the interface reads its set from memory nobody filled, and the game closes"); } }
     void Units() {
