@@ -6,6 +6,9 @@
   (vc-morghasts, seen in game)
 - `effect_bundles_to_effects_junctions` is keyed by bundle and effect: the same effect twice in a bundle with two scopes voids the table.
   Make one effect per scope. (vc-morghasts)
+- **Accuracy reaches one unit through an ability alone.** No effect on a unit set moves it, only one for a whole force (`unit_stat_bonus_accuracy_mod`); a passive whose phase has `stat_accuracy` does. Every land unit has an accuracy of 10, and vanilla's passives add 15 (the Prospector's Spyglass) to 40. `wh3_dlc26_unit_passive_shoot_da_runts` is for itself alone and always on, but a copy
+  needs `intensity_based_activation` false and not its row of `unit_abilities_to_additional_ui_effects_juncs`, or it waits for a hundred kills. (vanilla data, 2027-01-01)
+- **No flyer of vanilla has `stalk` or `snipe`**, many have `guerrilla_deploy`. Whether the game hides a flying unit is not known yet. (vanilla data, 2027-01-01)
 - Unit caps over all armies are allowances: `unit_lists`, `unit_to_unit_list_junctions`, `unit_allowances` (with a faction set, so nobody
   else is touched) and `effect_bonus_value_unit_list_junctions` with `unit_allowance_point_cap_mod`. (vc-morghasts)
 - A script puts a permanent bundle on a faction with `cm:apply_effect_bundle(key, faction, 0)`. (vc-morghasts, seen in game)
