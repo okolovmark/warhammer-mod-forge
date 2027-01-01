@@ -26,4 +26,7 @@
 - Vanilla asks for the units it grants with `cm:grant_unit_to_character(lookup, key, true, 1)` and walks the list it answers with (`wh3_campaign_caravans_core.lua`). Whether `UnitTrained` comes for such a unit nobody has seen:
   a listener that hands something to newly hired units has to tell them apart. (vanilla scripts)
 - The scripts of a campaign start anew after every battle, before its armies are sorted out: ask `cm:model():pending_battle():is_active()` before a unit is taken or given in the first tick. (documentation; how the game takes it
-  otherwise was not tried)
+  otherwise was not tried) **A game saved on the screen before a battle is loaded with that battle pending too**: what the first tick left out for it has to be done once it is over, or it waits for the next turn. Ask again with
+  `cm:callback` every second. (a player's save, read 2027-01-01: `PENDING_BATTLE` stands there with an entry in `READY_FOR_ORDERS`, which a save between battles has not)
+- **The Gyrocopters of the Grudge Settlers** are `wh_main_dwf_veh_gyrocopter_1_grudge_reward`, hired from the pool of the Book of Grudges, which scripts, rituals, victory conditions and other mods fill by that key. To change them
+  keep the key: rows that name it in `unit_purchasable_effect_sets` and in unit sets give it upgrades, a text of its `land_units` row another name. (vanilla data)

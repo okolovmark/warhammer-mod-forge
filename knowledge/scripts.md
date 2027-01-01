@@ -60,3 +60,5 @@
   from the game but offered to a capital of the fourth level. The Dwarf workshop takes it off the list and gives the blocked places of the Underdeeps a hidden set. Other peoples have such chains too (`wh_main_EMPIRE_smiths`, `wh2_main_EMPIRE_academy`, ...). (two crash dumps, 2027-01-01; the cure
   not seen in the game yet)
 - **The interface has a documentation of its own**: `./forge cat 'documentation\ui\documentation.html'` says what every `Cco...` object offers and returns, `ui\metadata.json` the same for programs. (9.0.6)
+- **What a save holds can be read.** A `.save` is an ESF file (magic `CBAB`): records with their length, so what does not matter is skipped. The campaign is the byte array of `COMPRESSED_DATA`; `COMPRESSED_DATA_INFO` has its size and the five
+  bytes of LZMA's properties. Those five, the size as eight bytes and the data make an `.lzma` file, and `xz --format=lzma -dc` of Git for Windows unpacks it: another ESF of about 100 MB. Work on a copy, one save at a time. (done 2027-01-01)

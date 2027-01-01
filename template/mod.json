@@ -7,7 +7,7 @@
   "pack": "{{file}}.pack",
   // 0 until `forge publish --first` made the Workshop item
   "workshopId": 0,
-  // vanilla rows and files this mod replaces: { "what": "db:table:key" or "file:path", "why": "..." }, * allowed
+  // vanilla rows and files this mod replaces: { "what": "db:table:key", "file:path" or "text:key", "why": "..." }, * allowed
   "overrides": [],
   // findings that stay: { "check": "text", "match": "*part of the finding*", "why": "..." }
   "accept": [],

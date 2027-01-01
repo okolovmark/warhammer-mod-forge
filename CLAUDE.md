@@ -42,7 +42,7 @@ CONTEXT.md   the words used here
 
 - **Clone, never invent.** A new row starts as a copy of a vanilla row that works. Change only the columns you understand.
 - **Prefix.** Every new key, file, global and saved value starts with the mod's prefix.
-- **A vanilla row or file is replaced only when `mod.json` says so**, with the reason.
+- **A vanilla row, file or text is replaced only when `mod.json` says so**, with the reason.
 - **The check is right until proven wrong.** Fix the mod. Where a finding is meant, accept it in `mod.json` with its reason.
   Where the rule itself is wrong, fix the rule in `engine/Checks.cs` and its test in `engine/SelfTest.cs`.
 - **An engine change ends with `./forge selftest` green.** A new rule comes with a mod in the self test that breaks it.
