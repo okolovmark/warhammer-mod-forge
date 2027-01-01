@@ -58,7 +58,7 @@ public class Mod {
     public static bool Inherited(string table, Row link) => table != "unit_to_unit_list_junctions" || !(armies ??= ArmyLists()).Contains(link.S("unit_list"));
     static HashSet<string> armies;
     static HashSet<string> ArmyLists() { IEnumerable<string> Of(string table, string column) => Forge.Vanilla.TryTable(table)?.Rows.Select(r => r.S(column)).Where(l => l != "") ?? [];
-        return Of("spawnable_forces", "permitted_units").Concat(Of("spawnable_force_unit_list_junctions", "unit_list")).Except(new[] { "unit_allowances", "effect_bonus_value_unit_list_junctions", "ritual_payload_change_unit_allowance_capacities" }.SelectMany(t => Of(t, "unit_list"))).ToHashSet(); }
+        return Of("spawnable_forces", "permitted_units").Concat(Of("spawnable_force_unit_list_junctions", "unit_list")).ToHashSet(); }
     /// <summary>A whole unit from a vanilla one: both rows, texts, variant, and every table of UnitLinks but those in skip. The DLC its base belongs to does not come with it: the game closes on a mod that says who owns what, so the script has to ask for the DLC.</summary>
     public (Row main, Row land) CloneUnit(string from, string key, string name, string description, object[] main = null, object[] land = null, params string[] skip) {
         var body = Forge.Vanilla.Table("main_units").Get(from).S("land_unit"); var l = Clone("land_units", body, key, (land ?? Array.Empty<object>()).Concat(new object[] { "short_description_text", key }).ToArray()); var u = Clone("main_units", from, key, (main ?? Array.Empty<object>()).Concat(new object[] { "land_unit", key }).ToArray());
