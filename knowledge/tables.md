@@ -33,6 +33,8 @@
   Vanilla has it on Bolt Throwers, the Sisters of Twilight, the Skycutter and a Master Engineer on foot. Both take from the same ammunition, and `audio_type` is the weapon's: one sound for both. (vanilla data, not tried)
 - **Ammunition counts shots, not pellets**: Grudge-Rakers with 2 shots of 3 pellets carry 44 for the 22 volleys of the Thunderers. A burst counts each of its parts. (vanilla data)
 - **Fire on the ground** is `projectiles.spawned_vortex`, a row of `battle_vortexs`; that of the Gyrobomber's Fire Bombs burns 6 seconds. Exalted Flamers leave nine a man and volley, so many small ones are no trouble to vanilla. (vanilla data)
+- **A mod speaks one language in the texts of the tables.** The name of a unit is shown as it stands: `{{CcoStaticObject:GetIfElse(LocLanguage == "RU", ...)}}` in it appears on the card letter by letter (seen in game, 2027-01-01). Vanilla has such expressions only in texts of events and of the interface. A script does learn the language,
+  `common.get_context_value("LocLanguage")` gives `RU`, `EN`, ..., so a screen of one's own could speak them all; names and effects need a pack for each language.
 - **Speed can only be raised in percent** (`mod_land_movement_battle`); vanilla goes up to 60. (vanilla data)
 
 A value of `cdir_events_mission_option_junctions` is one line for all units a mission counts: the longest of vanilla has 349 letters. Hundreds of units of ours cannot all stand there. (vanilla data, 9.0.4)
