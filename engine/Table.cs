@@ -18,7 +18,8 @@ public class Table {
     public string Name; public Layout L; public List<Row> Rows = new(); readonly Dictionary<string, int> col = new();
     public Table(string name, int? ver = null) {
         Name = Schema.Norm(name); int v = ver ?? VanillaVersion(Name); L = Schema.Get(Name, v) ?? throw new ForgeException($"{Name}: no schema layout for version {v}"); for (int i = 0; i < L.F.Count; i++) col[L.F[i].Name] = i; }
-    static int VanillaVersion(string n) { var b = Vanilla.Get($@"db\{n}_tables\data__") ?? throw new ForgeException($"the game has no table {n}"); return Head(b).ver; }
+    // the tables that take rows of others out or change them are made for mods: the game reads them and has none itself
+    static int VanillaVersion(string n) { if (n.StartsWith("twad_key_")) return 0; var b = Vanilla.Get($@"db\{n}_tables\data__") ?? throw new ForgeException($"the game has no table {n}"); return Head(b).ver; }
     public int Col(string f) => col.TryGetValue(f, out int i) ? i : throw new ForgeException($"{Name}: no column '{f}'. It has: {string.Join(" ", L.F.Select(x => x.Name))}");
     public bool HasCol(string f) => col.ContainsKey(f);
     public static object Coerce(Field f, object v) { try { return f.T switch { 's' or 'u' => v?.ToString() ?? "", 'o' => string.IsNullOrEmpty(v?.ToString()) ? null : v.ToString(), 'i' or 'c' or 'h' => Convert.ToInt32(v), 'n' => v == null ? null : Convert.ToInt32(v), 'f' => Convert.ToSingle(v), 'b' => v is string t ? t is "1" or "true" or "True" : Convert.ToBoolean(v), 'l' => Convert.ToInt64(v), 'd' => Convert.ToDouble(v), _ => v }; } catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException) { throw new ForgeException($"column {f.Name}: '{v}' is no {f.T}"); } }

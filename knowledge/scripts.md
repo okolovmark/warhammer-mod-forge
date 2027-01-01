@@ -55,5 +55,8 @@
   `wh3_main_payload_stolen_loot`; scripting_doc.html)
 - **A tiled picture is not stretched to its box, it is laid down again**: a button of 62 pixels with a picture of 34, `tile="true"` and margins left and right only, stood there twice, one under the other. Leave `tile` out and give all four margins
   (order: top, right, bottom, left) where a box is higher than its picture. (seen in game, 2027-01-01; the rule `layout` finds it)
-- A crash at `Warhammer3.exe+0x11251C0` (9.0.6) half a second after `BuildingConstructionIssuedByPlayer`: the game drew its own list of building kinds over an empty slot (`building_categories_popup`, the icon of a `CcoBuildingSetRecord`) and read a record that
-  was not there. None of the mods in use touched buildings or that list. Seen once, cause unknown. (crash dump, 2027-01-01)
+- **The game closes on a chain of buildings without a building set** (`Warhammer3.exe+0x11251BC` or `+0x11251C0`, 9.0.6, while a campaign loads or a town is chosen). The interface asks each chain that the player is offered for its set (`PlayersFactionChainList`,
+  `PossibleBuildingSetList`, `BuildingSetContext`), and 67 chains of vanilla have no row in `building_set_to_building_junctions`: it reads memory that nobody filled. Alone the game finds nothing there, with many mods it found rubbish. Of the Dwarfs it was `wh_main_DWARFS_oaths`, cut
+  from the game but offered to a capital of the fourth level. The Dwarf workshop takes it off the list and gives the blocked places of the Underdeeps a hidden set. Other peoples have such chains too (`wh_main_EMPIRE_smiths`, `wh2_main_EMPIRE_academy`, ...). (two crash dumps, 2027-01-01; the cure
+  not seen in the game yet)
+- **The interface has a documentation of its own**: `./forge cat 'documentation\ui\documentation.html'` says what every `Cco...` object offers and returns, `ui\metadata.json` the same for programs. (9.0.6)

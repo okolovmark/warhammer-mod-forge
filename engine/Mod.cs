@@ -59,6 +59,10 @@ public class Mod {
         var body = Forge.Vanilla.Table("main_units").Get(from).S("land_unit"); var l = Clone("land_units", body, key, (land ?? Array.Empty<object>()).Concat(new object[] { "short_description_text", key }).ToArray()); var u = Clone("main_units", from, key, (main ?? Array.Empty<object>()).Concat(new object[] { "land_unit", key }).ToArray());
         Add("unit_description_short_texts", "key", key); Text("unit_description_short_texts_text_" + key, description); Text(l, "onscreen_name", name); Text(l, "concealed_name", name); foreach (var r in Forge.Vanilla.Table("unit_variants").Where("unit", body)) Table("unit_variants").Add(r.With("unit", key, "name", key));
         foreach (var (t, c, isLand) in UnitLinks) if (!skip.Contains(t) && Forge.Vanilla.TryTable(t) != null) CloneLinks(t, c, isLand ? body : from, key); return (u, l); }
+    /// <summary>Takes a vanilla row out of the game, with the game's own table for that. It must stand in mod.json under overrides ("db:table:key") with its why. Only for rows nobody points to: a junction, not a unit.</summary>
+    public void Delete(string table, string key) { var r = Forge.Vanilla.Table(table).Rows.FirstOrDefault(x => x.Key == key) ?? throw new ForgeException($"{table}: no row '{key}' to take out"); Table("twad_key_deletes").Add("table_name", Schema.Norm(table), "key", Joined(r)); }
+    /// <summary>What the game calls a row: the values of its key columns, one behind the other.</summary>
+    public static string Joined(Row r) => string.Concat(r.T.L.F.Where(f => f.Key).Select(f => r.S(f.Name)));
     /// <summary>Changes a vanilla row. It must stand in mod.json under overrides ("db:table:key") with its why.</summary>
     public Row Replace(string table, string key, params object[] kv) { var r = Forge.Vanilla.Table(table).Get(key).With(kv); Of(Replaced, table).Add(r); return Replaced[Schema.Norm(table)].Rows[^1]; }
     public void Text(string key, string text) => Texts[key] = text;

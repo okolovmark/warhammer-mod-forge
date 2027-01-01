@@ -6,7 +6,8 @@
   does that for `Replace` rows. (working mods: vc-morghasts uses `!!!`, Imperial Tank Workshop `!`)
 - A table has a version. After a patch a changed table gets a new one, and a mod built for the old one breaks: `check` says "made for
   another patch". Get the new `schema_wh3.ron`, run `./forge schema`, rebuild. (two installed mods had old versions on 9.0.4)
-- `twad_key_deletes` deletes records of the game or of other mods by table and key. Deleting a row others point to crashes.
+- `twad_key_deletes` deletes records of the game or of other mods by table and key. Deleting a row others point to crashes. The key is the values of the key columns, one behind the other, in the order of the
+  columns (`wh_main_DWARFS_oathswh_main_bas_dwf`). In build code `m.Delete(table, "a|b")`, declared in mod.json as an override.
   (Creative Assembly, documentation/pack/deleting_dave_records.txt in data.pack)
 - The game can check tables itself: `vfs_log_level 1;` in `%APPDATA%\The Creative Assembly\Warhammer3\scripts\preferences.script.txt`,
   output in `logs\db_validation.log.txt`. It names every table as it is loaded: when the game dies at the start, the last line is the

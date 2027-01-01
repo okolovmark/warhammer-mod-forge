@@ -22,7 +22,7 @@ public class Checker {
 
     public List<Finding> Run() {
         var times = Environment.GetEnvironmentVariable("FORGE_TIMES") != null; Action Timed(Action a) => () => { var t = System.Diagnostics.Stopwatch.StartNew(); a(); if (times) Console.WriteLine($"  {t.Elapsed.TotalSeconds:0.0} s  {a.Method.Name}"); };
-        PackCheck(); var parts = new Action[] { Tables, Texts, Units, Models, Images, Layouts, Scripts, Saves, Limits, Beams }.Select(Timed).ToArray(); if (times) foreach (var p in parts) p(); else Parallel.Invoke(parts);   // one by one when timed, so that each time is its own
+        PackCheck(); var parts = new Action[] { Tables, Deletes, Texts, Units, Models, Images, Layouts, Scripts, Saves, Limits, Beams }.Select(Timed).ToArray(); if (times) foreach (var p in parts) p(); else Parallel.Invoke(parts);   // one by one when timed, so that each time is its own
         return found.Distinct().OrderBy(f => f.Level).ThenBy(f => f.Check, StringComparer.Ordinal).ThenBy(f => f.Where, StringComparer.Ordinal).ToList(); }
 
     // ---------------------------------------------------------------- the archive
@@ -48,13 +48,16 @@ public class Checker {
         if (f.T is 's' or 'o') { var d = t.Rows.Select(r => r.S(f.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase); return new(d.Count <= 200 && t.Rows.Count >= 6 * d.Count ? d : null, 0, 0, false); }
         if (f.T is 'b') return new(null, 0, 1, false); var v = t.Rows.Select(r => Convert.ToDouble(r[f.Name] ?? 0)).ToList(); return new(null, v.Min(), v.Max(), f.T is 'i' or 'l' && t.Rows.Count > 50 && v.Distinct().Count() == v.Count && (f.Name.Contains("unique") || f.Name.EndsWith("id"))); });
 
+    // the game's own table for taking rows out: what it names has to be there, and a vanilla row goes only when mod.json says so
+    void Deletes() { foreach (var r in w.Mine("twad_key_deletes")) { var name = Schema.Norm(r.S("table_name")); var at = $"twad_key_deletes: {name} {r.S("key")}"; var van = Vanilla.TryTable(name); if (van == null) { Warn("overwrite", at, "takes a row out of a table that the game does not have"); continue; }
+            var gone = van.Rows.Where(x => Mod.Joined(x).Equals(r.S("key"), StringComparison.OrdinalIgnoreCase)).ToList(); if (gone.Count == 0) Warn("overwrite", at, "takes nothing out: no row has this key (the values of its key columns, one behind the other)"); else if (cfg != null && !Allowed($"db:{name}:{gone[0].Key}")) Block("overwrite", at, $"takes a vanilla row out; declare \"db:{name}:{gone[0].Key}\" in mod.json overrides, with why"); } }
     void Tables() => Parallel.ForEach(w.Tables, kv => { var (name, parts) = kv; var L = parts[0].t.L; var van = Vanilla.TryTable(name); var vanillaKeys = van == null ? null : keysOf.GetOrAdd(name, _ => van.Rows.Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase)); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); /* vanilla repeats a key: the schema does not mark all key columns */ bool keyed = L.Keys.Any() && (van == null || vanillaKeys.Count == van.Rows.Count); var ids = new Dictionary<string, HashSet<double>>(); var filesOk = new Dictionary<string, double>();
         foreach (var (file, t) in parts) {
             if (van != null && t.L.Ver != van.L.Ver) Block("pack", file, $"table version {t.L.Ver}, the game has {van.L.Ver}: made for another patch, rebuild it");
             foreach (var r in t.Rows) { var at = $"{name}: {r.Key}"; bool known = keyed && vanillaKeys?.Contains(r.Key) == true;
                 if (keyed && !seen.Add(r.Key)) Block("dup-key", at, "the key stands twice in this mod");
                 if (cfg != null && known && !Allowed($"db:{name}:{r.Key}")) Block("overwrite", at, $"replaces a vanilla row; declare \"db:{name}:{r.Key}\" in mod.json overrides, with why");
-                if (cfg != null && keyed && !known) { var k = L.Keys.Where(f => f.T is 's' or 'o' && f.RefTable == null).ToList(); if (k.Count > 0 && k.All(f => !r.S(f.Name).StartsWith(prefix)) && k.All(f => World.VanillaValues(name, f.Name)?.Contains(r.S(f.Name)) != true)) Warn("prefix", at, $"a new key without the prefix {prefix}"); }
+                if (cfg != null && keyed && !known && !name.StartsWith("twad_key_")) { var k = L.Keys.Where(f => f.T is 's' or 'o' && f.RefTable == null).ToList(); if (k.Count > 0 && k.All(f => !r.S(f.Name).StartsWith(prefix)) && k.All(f => World.VanillaValues(name, f.Name)?.Contains(r.S(f.Name)) != true)) Warn("prefix", at, $"a new key without the prefix {prefix}"); }
                 for (int c = 0; c < t.L.F.Count; c++) { var f = t.L.F[c]; var v = r.V[c]?.ToString() ?? "";
                     if (f.NotEmpty && v == "") Block("empty", at, $"{f.Name} is empty: the game is known to crash on it");
                     if (f.RefTable != null) { var q = Quality(name, f); if (v == "") { if (!q.EmptyOk && f.T == 's') Warn("ref", at, $"{f.Name} is empty, in vanilla it never is"); } else if (w.HasValue(f.RefTable, f.RefColumn, v) is false && World.VanillaValues(name, f.Name)?.Contains(v) != true) { if (q.Missing == 0) Block("ref", at, $"{f.Name} = '{v}': no such row in {f.RefTable}"); else if (q.Missing < 0.1) Warn("ref", at, $"{f.Name} = '{v}': no such row in {f.RefTable} (vanilla breaks this reference too, in {q.Missing:P1} of its rows)"); } }
