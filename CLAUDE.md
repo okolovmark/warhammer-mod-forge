@@ -20,7 +20,7 @@ From Git Bash `./forge <command>`, from PowerShell `.\forge.cmd <command>`; alon
 | Two units over every table | `./forge diff <slug\|vanilla> <unit> <unit>` |
 | A script function or event | `./forge api <regex>` |
 | The game's own files | `./forge files <regex>`, `cat <file>`, `grep <text> <files regex>` |
-| A picture of a model | `./forge shot <slug\|vanilla> <unit\|model files> <out.png>` |
+| A picture of a model, or of `.png` files laid one over the other | `./forge shot <slug\|vanilla> <unit\|files> <out.png>` |
 | Quality in one go | `./forge qc <slug>` (build, check, test, mutate) |
 | What is still missing | `./forge gate <slug>` |
 | The engine's own tests | `./forge selftest` |

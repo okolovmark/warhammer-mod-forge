@@ -30,7 +30,8 @@ Do the steps as they are written, with these tools:
 - `./forge rows <slug> <table> <regex>` and `./forge text <slug> <regex>`: data and words.
 - `./forge sim <slug> <script.lua>`: your own script plays the campaign: start, click, end turns, save and load
   (`.claude/skills/testing/SKILL.md` lists what it can do). Print what you see, and assert it.
-- `./forge shot <slug> <unit or models> <out.png>`, then Read the picture.
+- `./forge shot <slug> <unit or models> <out.png>`, then Read the picture. With `.png` files of the pack instead (`ui/...`) it lays them one over the other,
+  as a screen does with a drawing and what is put on it.
 
 The developer's tests are no evidence. A case you cannot check as written is `not-run`, with what is missing. Never pass a case on
 something near it.
