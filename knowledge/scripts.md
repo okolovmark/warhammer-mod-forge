@@ -53,3 +53,7 @@
   of about 2,320 vanilla text boxes match to the pixel)
 - A custom effect bundle may start from a row of `effect_bundles` without effects of its own; duration 0 has no end. (vanilla scripts:
   `wh3_main_payload_stolen_loot`; scripting_doc.html)
+- **A tiled picture is not stretched to its box, it is laid down again**: a button of 62 pixels with a picture of 34, `tile="true"` and margins left and right only, stood there twice, one under the other. Leave `tile` out and give all four margins
+  (order: top, right, bottom, left) where a box is higher than its picture. (seen in game, 2027-01-01; the rule `layout` finds it)
+- A crash at `Warhammer3.exe+0x11251C0` (9.0.6) half a second after `BuildingConstructionIssuedByPlayer`: the game drew its own list of building kinds over an empty slot (`building_categories_popup`, the icon of a `CcoBuildingSetRecord`) and read a record that
+  was not there. None of the mods in use touched buildings or that list. Seen once, cause unknown. (crash dump, 2027-01-01)
