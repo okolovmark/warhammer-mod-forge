@@ -90,5 +90,5 @@
 - **A vanilla model can be changed without a 3D program, vertex by vertex**: read the mesh heads, vertices and indices of its `rigid_model_v2`, leave out or add triangles, write the counts and offsets anew (mesh head: size at 4, start of the vertices 8, their number 12,
   start of the indices 16, their number 20; head of a level: meshes, bytes of vertices, bytes of indices, start). Bones, weights and materials stay as they are; the `wsmodel` beside it is vanilla's with another `<geometry>`. Triangles that hang together by the places of
   their vertices are the pieces a thing was built of (a shield, a bomb); by the vertices alone they are the patches of its texture. A round hole is a convex shape taken out of each triangle it touches, by the triangle's own plane, in every level of detail.
-  (Thunderbarge without shields and with ports in her planks, `mods/dwarf-workshop/art/Hull.cs`; drawn by the forge, not seen in the game yet)
+  (Thunderbarge without shields and with ports in her planks, `mods/golden-age-of-the-dwarfs/art/Hull.cs`; drawn by the forge, not seen in the game yet)
 - The points of a machine (`tech_folder` in `variants`) are looked for under the name of its first model: a hull under a new name needs its file of points under that name too. (vanilla files; done so, its riders are there: seen in game 2027-01-01)
