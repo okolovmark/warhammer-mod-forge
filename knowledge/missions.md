@@ -21,5 +21,5 @@
 - `cm:get_campaign_name()` is `main_warhammer` in Immortal Empires and `wh3_main_chaos` in Realms of Chaos. (vanilla scripts)
 - **The Underway Network needs no grudge and no effect bundle**: its interface asks only whether the rituals `wh3_dlc25_underway_teleport_*` are unlocked (`cm:unlock_ritual`). An army has to stand in the region of
   one of the places; the goal's owner is not asked. One cooldown of 10 turns for all places; the bundle of the Norse Dwarfs takes 3 off, a technology 2. The places show when the camera is all the way out.
-  (`dlc25_underway_teleport.twui.xml`, `hud_campaign.twui.xml`, vanilla data, 9.0.6)
+  (`dlc25_underway_teleport.twui.xml`, `hud_campaign.twui.xml`; a running campaign with all places unlocked by script: the army travelled at once, then 7 turns, seen in game 2027-01-01)
 - `cm:is_new_game()` is true only until the first save of a new campaign, not for its whole first session. Ask it in the first tick and remember the answer. (`lib_campaign_manager.lua`)
