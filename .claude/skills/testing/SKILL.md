@@ -35,7 +35,7 @@ end)
 | `game.hire(unit)` | takes one from the pool into the army and fires `UnitTrained`; `game.faction().army` is a list of { key, rank, hp, upgrades } |
 | `game.build(key, [faction], [camp])`, `game.raze(key)` | a building in a region of its own, or in a slot of the army's camp (Malakai's ship) |
 | `game.select(n)` | the player chooses the n-th unit of `game.faction().army` in the army panel (0 the general, nil nothing): card `LandUnit <n>`, which stands for the unit (`GetContextObjectId("CcoCampaignUnit")` is its number), in the state `selected`, and the menu `button_group_unit` over it |
-| `game.guard(unit)`, `game.leaderless(unit)` | a unit in the garrison, or in a force without a general |
+| `game.guard(unit)`, `game.leaderless(unit)`, `game.borrow(unit)` | a unit in the garrison, in a force without a general, or in an army that an ally has lent |
 | `game.battle(true)` | a battle is pending: `cm:model():pending_battle():is_active()`. The scripts of the campaign start anew after every battle, before its armies are sorted out |
 | `game.grants_train("now")` | `UnitTrained` comes for a unit that a script grants, within the call or `"later"`; without it never. What the game does nobody has seen |
 | `game.show_pool(true)` | the hire panel of a pool: a card `<unit>_mercenary` for every unit it knows, the empty ones too, which stands for its kind (`GetContextObject("CcoMainUnitRecord"):Call("Key")`); without `true` it closes |

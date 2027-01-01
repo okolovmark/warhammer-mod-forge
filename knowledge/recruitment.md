@@ -28,5 +28,6 @@
 - The scripts of a campaign start anew after every battle, before its armies are sorted out: ask `cm:model():pending_battle():is_active()` before a unit is taken or given in the first tick. (documentation; how the game takes it
   otherwise was not tried) **A game saved on the screen before a battle is loaded with that battle pending too**: what the first tick left out for it has to be done once it is over, or it waits for the next turn. Ask again with
   `cm:callback` every second. (a player's save, read 2027-01-01: `PENDING_BATTLE` stands there with an entry in `READY_FOR_ORDERS`, which a save between battles has not)
+- **An army that an ally has lent stands among the player's forces**, and goes home one day: `general_character():is_loaned()` tells. Whoever changes units in the player's armies leaves it out. (documentation; that it is in `military_force_list` was not tried)
 - **The Gyrocopters of the Grudge Settlers** are `wh_main_dwf_veh_gyrocopter_1_grudge_reward`, hired from the pool of the Book of Grudges, which scripts, rituals, victory conditions and other mods fill by that key. To change them
   keep the key: rows that name it in `unit_purchasable_effect_sets` and in unit sets give it upgrades, a text of its `land_units` row another name. (vanilla data)
