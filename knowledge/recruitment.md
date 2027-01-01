@@ -33,3 +33,4 @@
   keep the key: rows that name it in `unit_purchasable_effect_sets` and in unit sets give it upgrades, a text of its `land_units` row another name. (vanilla data)
 - **A copied unit is copied into rogue armies too**: `units_to_groupings_military_permissions` has the peoples of a unit and the rogue armies that may field it (`wh2_main_rogue_doomseekers`, `wh2_dlc11_cst_rogue_bleak_coast_buccaneers`, ...). All Dwarf factions have `wh_main_group_dwarfs`: a unit for them
   alone keeps that row and no other. (vanilla data)
+- **And into armies out of nowhere**: `unit_to_unit_list_junctions` holds the caps of a unit, but also what some armies are made of that the game puts on the map by itself: `spawnable_forces.permitted_units` and `spawnable_force_unit_list_junctions` name such lists, as `wh3_dlc29_alliance_order_dwf` for 37 Dwarf units. `CloneUnit` leaves those out and copies the caps (`Mod.Inherited`).
