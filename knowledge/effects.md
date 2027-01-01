@@ -22,3 +22,5 @@
 - **What a blow or a shot leaves on whom it hits** is `melee_weapons.contact_phase` and `projectiles.contact_stat_effect`: a row of `special_ability_phases` with its `duration`, and beside it `special_ability_phase_stat_effects` and
   `special_ability_phase_attribute_effects`. The column takes a group of `special_ability_contact_phase_groups` as well: then a weapon leaves several (vanilla's Handmaidens). Three of them: `wh2_dlc11_unit_contact_disrupted` (ten seconds: no spells,
   no abilities, physical resistance -10), `wh2_dlc17_unit_contact_dazed` (ten: speed -25 %, melee defence -10), `wh2_dlc16_unit_contact_weakened` (thirty: damage -25 %). (vanilla data)
+- **Charge defence asks for bracing.** `charge_defense` is "When bracing, this unit negates the charge bonus of any attacker"; of 199 vanilla units with it 198 have `land_units.can_brace`. Vanilla's "Dig In!" gives it to organ guns and flame cannons too, which cannot brace: whether it does
+  anything there nobody has seen. Engines that can brace are the Goblin-Hewer and eight chariots with a character on them. (vanilla data)

@@ -31,3 +31,5 @@
 - **An army that an ally has lent stands among the player's forces**, and goes home one day: `general_character():is_loaned()` tells. Whoever changes units in the player's armies leaves it out. (documentation; that it is in `military_force_list` was not tried)
 - **The Gyrocopters of the Grudge Settlers** are `wh_main_dwf_veh_gyrocopter_1_grudge_reward`, hired from the pool of the Book of Grudges, which scripts, rituals, victory conditions and other mods fill by that key. To change them
   keep the key: rows that name it in `unit_purchasable_effect_sets` and in unit sets give it upgrades, a text of its `land_units` row another name. (vanilla data)
+- **A copied unit is copied into rogue armies too**: `units_to_groupings_military_permissions` has the peoples of a unit and the rogue armies that may field it (`wh2_main_rogue_doomseekers`, `wh2_dlc11_cst_rogue_bleak_coast_buccaneers`, ...). All Dwarf factions have `wh_main_group_dwarfs`: a unit for them
+  alone keeps that row and no other. (vanilla data)
