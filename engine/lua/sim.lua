@@ -347,7 +347,7 @@ function ui.rebuild() for i = #S.root.kids, 1, -1 do S.root.kids[i].kill() end f
 
 -- ---------------------------------------------------------------- the tables, for tests of the data
 db = { get = function(t, k) return __find(t, k) or error("no row '" .. tostring(k) .. "' in " .. t, 2) end, find = __find, rows = __all, mine = __mine, text = __text }
-pack = { has = __has_file }
+pack = { has = __has_file, text = __file_text }
 card = function(unit) return __card(unit) end
 
 -- ---------------------------------------------------------------- the tests

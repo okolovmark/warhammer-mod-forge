@@ -35,7 +35,7 @@
   with infinite life, one shot (`shots_per_volley` 1) with `burst_size` 4, and `is_beam_launch_burst` puts it out when the burst is over. Fired as 19 single shots
   without that column, every one of them stayed burning where the tank had stood. (seen in game, 9.0.4; the rule `beam` finds it). **A rider cannot fire a beam at all**: as one shot
   with a burst of 19 and `is_beam_launch_burst` its fire still hung in the air behind the tank. Vanilla fires its 11 beams from the unit itself only (men, a
-  Gyrocopter, a monster), never from a row of `battle_entity_stats`. (seen in game; vanilla data) The Flame Cannon and the
+  Gyrocopter, a monster), never from a row of `battle_entity_stats`. (seen in game; vanilla data) A mount that fires the unit's own weapon did the same in a mod (two flames out of the arms of a steam suit stayed in the air, 2027-01-01), though Boneripper and one Necrofex Colossus have a beam: why is open. The Flame Cannon and the
   Iron Daemon spray a stream: many shots, each with its own `trail_fx`, 0.2 s apart. The Iron Daemon's is vanilla's only flame thrower on a rider.
 - **The wreck of an engine is two models**: `battlefield_engines.destruction_animation` names a row of `warscape_animated` whose lod row is the `..._destruct` model,
   with an `.anim` and a `.meta` (fire, noise) of the same name beside it; `destroyed_model` is what stays. The Steam Tank's `.anim` is a single still, so any
@@ -63,7 +63,12 @@
 - **A mount of one's own** (`mounts`: movements, entity, variant) takes its riders on points of a tech file: the skeleton with one bone more for every point, hung on any bone, turned half round as a whole (vanilla's of men too), three frames, and
   the inverses beside it. The mount's row of `variants` names the folder. It stands `scale` times `mount_scale` large (dragons 1.15 times 0.87), its riders have their own `scale`. Boneripper, Ghurk and the Necrofex Colossus are
   mounts with the shape of a man, and Boneripper fires from his arms with the slots of a man who shoots. (vanilla files; ours not seen in the game yet)
-- **A rider of the type `turret`** (`battle_entities`, that of the Steam Tank) turns to its target by itself, 270 degrees at 60 a second; one of the type `artillery` has 45. (vanilla data)
+- **A rider of the type `turret`** (`battle_entities`, that of the Steam Tank) turns to its target by itself, 270 degrees at 60 a second; one of the type `artillery` has 45. **Only on a battlefield engine** (`land_units.engine`): on a mount vanilla has 714 riders, 697 of the type
+  `man`, 17 `giant`, none of these two, and our guns of the type `turret` on Gyrobombers were seen and never fired. The rule `rider` finds it. (vanilla data; seen in game 2027-01-01)
+- **A gun that rides on a mount** is made from `wh3_dlc25_dwf_veh_thunderbarge_cannon_left` (personality, entity, stats, movements). Its movements need slot 2057 (stands) and one for each way it fires: 2104 to 2106 ahead low, level, high; 2107 to 2109 left; 2110 to 2112 right; 2113 ahead, a little down; 2114 down or behind.
+  Most of vanilla's have 2057, 2105, 2108, 2111, 2114. In each the gun itself is turned (a rifleman at the rail of the Thunderbarge 22 to 32 degrees), and `FIRE_POS` is where the rider has the muzzle. In those marks x is less on the left. (vanilla files; ours not seen firing yet)
+- **Arc and ammunition that the player sees belong to the unit**: `land_units.primary_missile_weapon` and `primary_ammo`. With riders that have weapons of their own and an empty weapon of the unit (Rotting Prometheans) nothing is shown. The Skycutter has the weapon of its shooters there. The mount fires that weapon too when its movements
+  have slots for it (1448, 1548, 1557, 1564, 1570; the Necrofex Colossus), so a Gyrocopter as a mount needs a set without them. (vanilla data; the empty one seen in game)
 - **What a set of movements shows all the time** is the `.anm.meta` of its slot 2: `EFFECT` marks from 0 to 0 on a bone, beside `DOCK_EQPT_...`, which keep weapons in the hands. The hammer of the Runelord has `wh2_dlc17_weapon_lightning` there, on
   `be_prop_1`; the shock gauntlets of the Stormfiends have `wh3_dlc29_unit_stormfiends_shock_gauntlets`. Version 11 of the mark has 7 bytes between name and place, version 12 has 8. (vanilla files; ours not seen in the game yet)
 - **Weapons of vanilla about the point they hang on**, in metres of a Dwarf: x runs along the handle to the head, and the handle goes **through the point itself** (y 0, z 0, from x -0.30 on); an axe strikes to -z; a shield looks to +y and

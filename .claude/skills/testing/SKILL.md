@@ -44,7 +44,7 @@ end)
 | `game.on_every_machine({ faction=A, humans={B} }, fn)` | plays `fn` on the machine of every player and compares treasury, pools, bundles and saved values |
 | `game.play(faction)`, `ui.rebuild()` | another faction on this screen; the screen rebuilt as after a battle |
 | `ui.exists/visible/text/state/tooltip/image/box/children(id)` | the screen |
-| `db.get/find(table, key)`, `db.rows(table, column, value)`, `db.mine(table)`, `db.text(key)`, `pack.has(file)`, `card(unit)` | the data as the game merges it |
+| `db.get/find(table, key)`, `db.rows(table, column, value)`, `db.mine(table)`, `db.text(key)`, `pack.has(file)`, `pack.text(file)`, `card(unit)` | the data as the game merges it |
 | `ok(v, what)`, `eq(got, want, what)`, `near(got, want, by)`, `has(text, part)`, `fails(fn, part)` | expectations |
 
 A new campaign opens as in the game: first tick, then `WorldStartRound` and the player's `FactionTurnStart` with turn 1. A loaded one runs

@@ -22,7 +22,7 @@ public class Checker {
 
     public List<Finding> Run() {
         var times = Environment.GetEnvironmentVariable("FORGE_TIMES") != null; Action Timed(Action a) => () => { var t = System.Diagnostics.Stopwatch.StartNew(); a(); if (times) Console.WriteLine($"  {t.Elapsed.TotalSeconds:0.0} s  {a.Method.Name}"); };
-        PackCheck(); var parts = new Action[] { Tables, Deletes, Texts, Units, Models, Images, Layouts, Scripts, Saves, Limits, Beams }.Select(Timed).ToArray(); if (times) foreach (var p in parts) p(); else Parallel.Invoke(parts);   // one by one when timed, so that each time is its own
+        PackCheck(); var parts = new Action[] { Tables, Deletes, Texts, Units, Models, Images, Layouts, Scripts, Saves, Limits, Beams, Riders }.Select(Timed).ToArray(); if (times) foreach (var p in parts) p(); else Parallel.Invoke(parts);   // one by one when timed, so that each time is its own
         return found.Distinct().OrderBy(f => f.Level).ThenBy(f => f.Check, StringComparer.Ordinal).ThenBy(f => f.Where, StringComparer.Ordinal).ToList(); }
 
     // ---------------------------------------------------------------- the archive
@@ -125,6 +125,12 @@ public class Checker {
     // ---------------------------------------------------------------- pictures and layouts
     static readonly ConcurrentDictionary<string, HashSet<(int, int)>> sizes = new();
     static (int w, int h) PngSize(byte[] b) => b.Length > 24 && b[0] == 0x89 && b[1] == 'P' ? (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19], b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) : (0, 0);
+    /// <summary>What rides on a mount. On a battlefield engine the Steam Tank has a turret and a cannon of the type artillery; on a mount vanilla has neither, among 714 riders, and the guns of a mod that were did not fire.</summary>
+    void Riders() { const string Junctions = "land_units_to_battle_personalities_junctions"; bool Mounted(Row unit) => unit.S("mount") != "" && unit.S("engine") == ""; var crew = w.Mine(Junctions).GroupBy(r => r.S("land_unit")).ToDictionary(g => g.Key, g => g.Count());
+        foreach (var of in w.Mine(Junctions).GroupBy(r => r.S("battle_personality"))) if (w.Find("battle_personalities", of.Key) is { } man && w.Find("battle_entities", man.S("battle_entity")) is { } body && body.S("type") is "turret" or "artillery" && of.Select(r => w.Find("land_units", r.S("land_unit"))).FirstOrDefault(u => u != null && Mounted(u)) is { } unit)
+            Block("rider", "battle_personalities: " + of.Key, $"rides on the mount of {unit.S("key")} as a {body.S("type")} ({body.S("key")}): such a gun is seen and never fires. A rider of a mount is of the type man, guns too: wh3_dlc25_dwf_veh_thunderbarge_cannon_left");
+        foreach (var unit in w.Mine("land_units").Where(Mounted)) { int n = crew.GetValueOrDefault(unit.S("key")); if (n > 29) Warn("rider", "land_units: " + unit.S("key"), $"{n} riders on one mount: vanilla's most is 29, on the Thunderbarge");
+            if (w.Find("missile_weapons", unit.S("primary_missile_weapon")) is { } gun && w.Find("projectiles", gun.S("default_projectile")) is { } p && p.S("is_beam_launch_burst") == "True") Warn("beam", "land_units: " + unit.S("key"), $"a mount that fires the beam {p.S("key")}: one of a mod stayed in the air where it was shot. Two of vanilla do it (Boneripper, a Necrofex Colossus); the sure way is a stream, like wh3_dlc23_iron_daemon_flamethrower"); } }
     /// <summary>Displays whose fire is a beam: vanilla never uses them without `is_beam_launch_burst`.</summary>
     static readonly Lazy<HashSet<string>> beams = new(() => (Vanilla.TryTable("projectiles")?.Rows ?? new()).Where(r => r.S("projectile_display") != "").GroupBy(r => r.S("projectile_display")).Where(g => g.All(r => r.S("is_beam_launch_burst") == "True")).Select(g => g.Key).ToHashSet());
     void Beams() { foreach (var r in w.Mine("projectiles")) { bool beam = r.S("is_beam_launch_burst") == "True"; if (!beam && beams.Value.Contains(r.S("projectile_display"))) Block("beam", "projectiles: " + r.S("key"), $"its display {r.S("projectile_display")} is a beam that burns until its burst is over: without is_beam_launch_burst the fire stays where it was shot");
