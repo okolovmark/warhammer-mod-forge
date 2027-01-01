@@ -57,8 +57,8 @@
   (order: top, right, bottom, left) where a box is higher than its picture. (seen in game, 2027-01-01; the rule `layout` finds it)
 - **The game closes on a chain of buildings without a building set** (`Warhammer3.exe+0x11251BC` or `+0x11251C0`, 9.0.6, while a campaign loads or a town is chosen). The interface asks each chain that the player is offered for its set (`PlayersFactionChainList`,
   `PossibleBuildingSetList`, `BuildingSetContext`), and 67 chains of vanilla have no row in `building_set_to_building_junctions`: it reads memory that nobody filled. Alone the game finds nothing there, with many mods it found rubbish. Of the Dwarfs it was `wh_main_DWARFS_oaths`, cut
-  from the game but offered to a capital of the fourth level. The Dwarf workshop takes it off the list and gives the blocked places of the Underdeeps a hidden set. Other peoples have such chains too (`wh_main_EMPIRE_smiths`, `wh2_main_EMPIRE_academy`, ...). (two crash dumps, 2027-01-01; the cure
-  not seen in the game yet)
+  from the game but offered to a capital of the fourth level. The Dwarf workshop takes it off the list and gives the blocked places of the Underdeeps a hidden set. Other peoples have such chains too (`wh_main_EMPIRE_smiths`, `wh2_main_EMPIRE_academy`, ...). (two crash dumps, 2027-01-01; with the cure a
+  capital of the fourth level loads and its lists open: seen in game)
 - **The interface has a documentation of its own**: `./forge cat 'documentation\ui\documentation.html'` says what every `Cco...` object offers and returns, `ui\metadata.json` the same for programs. (9.0.6)
 - **What a save holds can be read.** A `.save` is an ESF file (magic `CBAB`): records with their length, so what does not matter is skipped. The campaign is the byte array of `COMPRESSED_DATA`; `COMPRESSED_DATA_INFO` has its size and the five
   bytes of LZMA's properties. Those five, the size as eight bytes and the data make an `.lzma` file, and `xz --format=lzma -dc` of Git for Windows unpacks it: another ESF of about 100 MB. Work on a copy, one save at a time. (done 2027-01-01)

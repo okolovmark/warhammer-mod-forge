@@ -65,7 +65,7 @@
   mounts with the shape of a man, and Boneripper fires from his arms with the slots of a man who shoots. (vanilla files; seen in game 2027-01-01)
 - **The game takes the first 32 points of a machine.** Points are the bones of the tech file behind those of its skeleton. Whoever rides on the 33rd or a later one is not there, without a word: of 43 on a Thunderbarge the three
   guns on points 30 to 32 were seen, the eleven behind them were not. Vanilla's Thunderbarge has the most, 29; bones are not limited so (a Doomwheel has 84). Where a machine comes in several shapes each gets a folder of its
-  own with the points it needs. The rule `rider` finds it. (seen in game 2027-01-01)
+  own with the points it needs, and a name of its own for its `.wsmodel`; the file of points lies there under that name and under that of the geometry. The rule `rider` finds it. (seen in game 2027-01-01, before and after)
 - **A rider of the type `turret`** (`battle_entities`, that of the Steam Tank) turns to its target by itself, 270 degrees at 60 a second; one of the type `artillery` has 45. **Only on a battlefield engine** (`land_units.engine`): on a mount vanilla has 714 riders, 697 of the type
   `man`, 17 `giant`, none of these two, and our guns of the type `turret` on Gyrobombers were seen and never fired. The rule `rider` finds it. (vanilla data; seen in game 2027-01-01)
 - **A gun that rides on a mount** is made from `wh3_dlc25_dwf_veh_thunderbarge_cannon_left` (personality, entity, stats, movements). Its movements need slot 2057 (stands) and one for each way it fires: 2104 to 2106 ahead low, level, high; 2107 to 2109 left; 2110 to 2112 right; 2113 ahead, a little down; 2114 down or behind.
@@ -91,4 +91,4 @@
   start of the indices 16, their number 20; head of a level: meshes, bytes of vertices, bytes of indices, start). Bones, weights and materials stay as they are; the `wsmodel` beside it is vanilla's with another `<geometry>`. Triangles that hang together by the places of
   their vertices are the pieces a thing was built of (a shield, a bomb); by the vertices alone they are the patches of its texture. A round hole is a convex shape taken out of each triangle it touches, by the triangle's own plane, in every level of detail.
   (Thunderbarge without shields and with ports in her planks, `mods/dwarf-workshop/art/Hull.cs`; drawn by the forge, not seen in the game yet)
-- The points of a machine (`tech_folder` in `variants`) are looked for under the name of its first model: a hull under a new name needs its file of points under that name too. (vanilla files; not seen in the game yet)
+- The points of a machine (`tech_folder` in `variants`) are looked for under the name of its first model: a hull under a new name needs its file of points under that name too. (vanilla files; done so, its riders are there: seen in game 2027-01-01)
