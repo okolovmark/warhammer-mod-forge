@@ -12,7 +12,9 @@ Only on the user's word in this session. "Деплой" means all of it: commit 
 3. `WORKSHOP.txt` (Steam's BBCode, 8,000 bytes at most), in this order: what it is in two sentences; what is inside, as a list; how to
    use it; DLC; compatibility and saves; known limits; credits. True for this version: numbers come from the build, not from memory.
    No promise of what is not in the pack. Say what was not tested.
-4. `preview.png`: 512x512 or 1024x1024, under 1 MB, readable at thumbnail size. `./forge shot` gives the pictures.
+4. `preview.png`: 512x512 or 1024x1024, under 1 MB, readable at thumbnail size. `./forge shot` gives the pictures. More pictures for the
+   page lie in `screenshots/` as `.jpg` or `.png`, under 1 MB each, in the order of their names: `--first` sends them along, an update
+   does not. The page says which are drawn and which are from the game.
 5. Commit and push in the mod's own repository. The message says why.
 6. `./forge publish <slug> "<change note>"`. Steam must run, signed in as the owner. The first time `--first` makes a new item, private:
    the user looks at the page and makes it public. Its id lands in `mod.json`: commit that, and `released.txt`.
