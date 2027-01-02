@@ -29,7 +29,7 @@
   `_material_map.dds` beside it. (vanilla files; seen for `dwf_siege` and
   `dwarf_ship`)
 - The Steam Tank's skeleton `steamtank01` has bones for four wheels (`wheel_left_0/1`, `wheel_right_0/1`), pistons, turbine and exhaust. A
-  wheel rigged to them should turn with the vanilla animations; not seen in game yet. (vanilla files)
+  wheel rigged to them turns with the vanilla animations. (vanilla files; seen in game on the Guild Juggernaut, 2026-12-31)
 - The Workshop mod Dwarf Steam Tank (2884798300, zerg93) is the vanilla Dwarf ram on the Steam Tank's skeleton: that way works in game. Its
   own wheels stand still, and it has no animation of its own. The author wrote under it on 2022-11-06 that others may "use/alter my custom
   assets"; its banners come from another author's mod. (its Workshop page, 2026-12-30)
@@ -41,7 +41,7 @@
   (`..._flaming_cannon_shots_thunderbarge`, `..._spirit_of_grungni_flaming_bombs`) pass it by. (vanilla data; our bombs not seen in the game yet)
 - **Several guns on one flyer: a mount with riders.** Vanilla's own proof for a squad is the Skycutter of the High Elves (`wh3_dlc27_hef_veh_skycutter_bows`, `..._bolt_thrower`): `num_mounts` 4, `category` war_beast, two or three
   `autonomous_rider` rows to a machine, `num_men` = `max_men_per_ship` = all riders of all machines. The land unit needs no `primary_missile_weapon` of its own (the Rotting Prometheans' gunnery mob has none either). A Gyrocopter or a Gyrobomber
-  is a "man" with a skeleton in vanilla and has no points: it wants a row in `mounts` with its entity and movements, and a tech file with the points. (vanilla data, 9.0.4; ours not seen in the game yet)
+  is a "man" with a skeleton in vanilla and has no points: it wants a row in `mounts` with its entity and movements, and a tech file with the points. (vanilla data, 9.0.4; ours fly and shoot in the game, 2027-01-01)
 - **The same personality may ride a unit only once**: the key of `land_units_to_battle_personalities_junctions` is personality and land unit. Two guns alike on one machine want a personality each; so one per gun and point.
 - **Ammunition belongs to the unit, not to the gun**: `primary_ammo` and `secondary_ammo` of the land unit, counted in shots; `use_secondary_ammo_pool` of the missile weapon says from which. Riders with a slow and a fast gun on one machine: give
   each kind its store, or the fast one empties the slow one's. (vanilla data)

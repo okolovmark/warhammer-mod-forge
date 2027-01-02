@@ -46,7 +46,7 @@
   looks along +z). (vanilla files; our tank stands in its portrait so: seen in game, 2026-12-31)
 - **A figure larger than its skeleton** needs no movements of its own: `variants.scale` makes body, bones and weapons larger together. Vanilla's K'daai Fireborn stand at 2 without a `low_poly_filename`,
   infantry at 0.95. With `min_tracking_ratio` 0.5 to `max_tracking_ratio` 1.6 (`battle_entities`) the walk is played slower or faster to fit the speed: at 1.55 times the size a Dwarf's own pace would be
-  about 43, and 30 is 0.7 of it. (vanilla data; our steam suits are made so, not seen in the game yet)
+  about 43, and 30 is 0.7 of it. (vanilla data; our steam suits are made so and walk well in the game, 2027-01-01)
 - **The body of a Dwarf** hangs on `humanoid03`: 75 bones, 1.42 m to the head's bone and helmet, right is x above 0, forward is z above 0, the feet at y 0. `.bone_inv_trans_mats` holds after version and count twelve floats a
   bone, the inverse as four rows of three. Weapons hang on `be_prop_0` (two hands, guns), `be_prop_1` (one hand) and `be_prop_2` (shield), which only the movements put in place: a still picture has to lay them there itself.
   Models of the near levels weigh four bones (vertex format 4), the far ones two (format 3, `..._weighted2_...`): one of format 3 on all levels has the same material number (65) and the same 75 attachments. (vanilla files)
@@ -55,7 +55,7 @@
   Medusa at 2.25 has her marks at her unscaled head. So a gun can sit anywhere on a body, and a volley can leave both arms in turn. (vanilla files)
 - **An `EFFECT` mark** holds after the effect's name 8 bytes, a place, a turn (quaternion), the number of the bone it hangs on (-1 none) and a scale; place and turn are beside that bone. The muzzle flashes look along their own y. (vanilla files)
 - **Who shoots needs these slots** in his set of movements, beside those of a fighter: 1547-1549 aim low, level and high, 1550-1552 from aiming to standing, 1553-1555 the other way, 1556-1558 fire, 1564 and 1448 stand between volleys, 1569-1571 fire
-  once more. So a set for fighters becomes one for shooters. Slot 2 keeps the second axe in the left hand. (Irondrakes, Slayer Pirates and Stormfiends compared; ours not seen in the game yet)
+  once more. So a set for fighters becomes one for shooters. Slot 2 keeps the second axe in the left hand. (Irondrakes, Slayer Pirates and Stormfiends compared; ours shoot and fight in the game, 2027-01-01)
 - **The Stormfiends (`wh3_dlc29_skv_mon_stormfiend_...`) are vanilla's men with guns for hands**: ratling cannons with 42 marks in a volley, two flames with `projectile_number` 2 and a pair of marks for each part of the burst, two launchers with two shots.
   A drakegun with `projectile_number` 2 is a flame out of each arm in the same way. (vanilla data)
 - `Anim.Frames` reads where every bone is in every frame of a movement (version 8), and `World` puts them together: so a model of ours can be drawn in the middle of a vanilla blow before anybody starts the game.
@@ -90,5 +90,5 @@
 - **A vanilla model can be changed without a 3D program, vertex by vertex**: read the mesh heads, vertices and indices of its `rigid_model_v2`, leave out or add triangles, write the counts and offsets anew (mesh head: size at 4, start of the vertices 8, their number 12,
   start of the indices 16, their number 20; head of a level: meshes, bytes of vertices, bytes of indices, start). Bones, weights and materials stay as they are; the `wsmodel` beside it is vanilla's with another `<geometry>`. Triangles that hang together by the places of
   their vertices are the pieces a thing was built of (a shield, a bomb); by the vertices alone they are the patches of its texture. A round hole is a convex shape taken out of each triangle it touches, by the triangle's own plane, in every level of detail.
-  (Thunderbarge without shields and with ports in her planks, `mods/golden-age-of-the-dwarfs/art/Hull.cs`; drawn by the forge, not seen in the game yet)
+  (Thunderbarge without shields and with ports in her planks, `mods/golden-age-of-the-dwarfs/art/Hull.cs`; seen in the game, 2027-01-01)
 - The points of a machine (`tech_folder` in `variants`) are looked for under the name of its first model: a hull under a new name needs its file of points under that name too. (vanilla files; done so, its riders are there: seen in game 2027-01-01)
