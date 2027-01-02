@@ -20,7 +20,9 @@ Only on the user's word in this session. "Деплой" means all of it: commit 
    the user looks at the page and makes it public. Its id lands in `mod.json`: commit that, and `released.txt`.
    The forge writes the present time into the header of the upload: the launcher marked a pack without a real time as outdated after a
    patch (Unlimited Mercenaries, 2026-10). Whether it also marks a real time from before the patch is not known.
-7. Read the page back in the browser: version, description, preview. Tell the user the link.
+7. Only the text of the page has to change, and no run is open: `./forge page <slug>` sends `WORKSHOP.txt` alone, asks the user first, and leaves the mod there as it is. While a run is open it refuses: the text may
+   speak of what is not released.
+8. Read the page back in the browser: version, description, preview. Tell the user the link.
 
 `released.txt` holds the keys a player's save may contain. The `saves` rule keeps them alive in every later version: a unit that was
 released is never deleted, only taken out of recruitment.

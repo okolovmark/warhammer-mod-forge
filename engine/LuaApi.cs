@@ -11,7 +11,8 @@ public static class LuaApi {
     static readonly Lazy<Data> data = new(Load);
     public static HashSet<string> Globals => data.Value.Globals; public static HashSet<string> Methods => data.Value.Methods; public static HashSet<string> Events => data.Value.Events; public static Dictionary<string, Sig> Sigs => data.Value.Sigs;
     // cm hands its timers on to a timer manager, and the documentation describes them there only
-    public static Sig Of(string owner, string name) => Sigs.GetValueOrDefault(owner + ":" + name) ?? (owner == "cm" ? Sigs.GetValueOrDefault("timer_manager:" + name) : null);
+    // The library wraps some functions of the engine under the same name and with other arguments, and it is the library that a script reaches with cm: cm:add_skill takes a character, the engine's his lookup string
+    public static Sig Of(string owner, string name) => owner == "cm" && Sigs.ContainsKey("cm:" + name) && Sigs.TryGetValue("campaign_manager:" + name, out var library) ? library : Sigs.GetValueOrDefault(owner + ":" + name) ?? (owner == "cm" ? Sigs.GetValueOrDefault("timer_manager:" + name) : null);
     /// <summary>How many arguments a cm: or core: call takes: what the documentation says, widened by what the game's own scripts pass.</summary>
     public static (int min, int max)? Arity(string owner, string name) { var s = Of(owner, name); if (owner.EndsWith("_INTERFACE")) return s == null || !data.Value.Used.TryGetValue("*:" + name, out var w) ? null : (Math.Min(s.Min, w.Item1), Math.Max(s.Params.Length, w.Item2)); if (s == null || s.Params.Any(p => p.Type == "...")) return null; int a = s.Min, b = s.Params.Length; if (data.Value.Used.TryGetValue(owner + ":" + name, out var u)) { a = Math.Min(a, u.Item1); b = Math.Max(b, u.Item2); } return (a, b); }
 

@@ -36,6 +36,12 @@ end)
 | `game.build(key, [faction], [camp])`, `game.raze(key)` | a building in a region of its own, or in a slot of the army's camp (Malakai's ship) |
 | `game.select(n)` | the player chooses the n-th unit of `game.faction().army` in the army panel (0 the general, nil nothing): card `LandUnit <n>`, which stands for the unit (`GetContextObjectId("CcoCampaignUnit")` is its number), in the state `selected`, and the menu `button_group_unit` over it |
 | `game.guard(unit)`, `game.leaderless(unit)`, `game.borrow(unit)` | a unit in the garrison, in a force without a general, or in an army that an ally has lent |
+| `game.muster([faction])` | one more army with a general of its own; it answers with the list of its units, which is like `game.faction().army` |
+| `game.besiege(units, on)` | the army with these units (`game.faction().army`, or the list of `game.muster`) stands in a town: `true` under siege, `false` in peace, nothing out in the field, where it has no `garrison_residence()` |
+| `game.faction(k).income = 300` | what a faction earns a turn before the upkeep of its armies, parts of single units included: `faction:net_income()` is what is left, and it is in the treasury when that faction's turn begins. Without it money stands still and `net_income()` is 0 |
+| `game.locked(unit, [faction])` | the reason an ordinary recruitment is locked with, or `false`, for the computer's factions too |
+| `game.lead(faction, on)` | a player leads it from the next load on, or with `false` the computer: other people load a campaign of two players. What a player owns is `game.faction(k).dlc[flag] = true`, also changed before a load |
+| `game.character{ agent=, rank=, skills={[key]=points}, points=, faction=, lent=, also= }` | a character on the map, in `faction:character_list()`; it answers with him, and `cm:add_skill` changes his `skills`, a moment later. `also` names a second faction whose list has him too |
 | `game.battle(true)` | a battle is pending: `cm:model():pending_battle():is_active()`. The scripts of the campaign start anew after every battle, before its armies are sorted out |
 | `game.grants_train("now")` | `UnitTrained` comes for a unit that a script grants, within the call or `"later"`; without it never. What the game does nobody has seen |
 | `game.show_pool(true)` | the hire panel of a pool: a card `<unit>_mercenary` for every unit it knows, the empty ones too, which stands for its kind (`GetContextObject("CcoMainUnitRecord"):Call("Key")`); without `true` it closes |
@@ -44,7 +50,7 @@ end)
 | `game.on_every_machine({ faction=A, humans={B} }, fn)` | plays `fn` on the machine of every player and compares treasury, pools, bundles and saved values |
 | `game.play(faction)`, `ui.rebuild()` | another faction on this screen; the screen rebuilt as after a battle |
 | `ui.exists/visible/text/state/tooltip/image/box/children(id)` | the screen |
-| `db.get/find(table, key)`, `db.rows(table, column, value)`, `db.mine(table)`, `db.text(key)`, `pack.has(file)`, `pack.text(file)`, `card(unit)` | the data as the game merges it |
+| `db.get/find(table, key)`, `db.rows(table, column, value)`, `db.mine(table)`, `db.text(key)`, `pack.has(file)`, `pack.text(file)`, `pack.bytes(file)`, `card(unit)` | the data as the game merges it; `bytes` is for what is no text (a model, a movement): `string.byte` and `string.sub` read it |
 | `ok(v, what)`, `eq(got, want, what)`, `near(got, want, by)`, `has(text, part)`, `fails(fn, part)` | expectations |
 
 A new campaign opens as in the game: first tick, then `WorldStartRound` and the player's `FactionTurnStart` with turn 1. A loaded one runs

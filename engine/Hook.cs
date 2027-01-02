@@ -37,7 +37,7 @@ public static class Hook {
                 if (verb == "case" && !judge && !(agent == "" && IsGame(A(0), A(1)))) return Deny("Only the judge agent records the result of a pack case. This session records a game case, and only with what the user said after playing.");
                 if (verb == "case" && judge && IsGame(A(0), A(1))) return Deny("A game case waits for a person to play it.");
                 if (verb == "gate" && A(1) == "open") return Deny("Only the user opens a gate by hand, in their own terminal.");
-                if (verb == "publish") return agent != "" ? Deny("An agent does not publish.") : new("ask", $"This changes the public Workshop page of {A(0)}.");
+                if (verb is "publish" or "page") return agent != "" ? Deny("An agent does not publish.") : new("ask", $"This changes the public Workshop page of {A(0)}{(verb == "page" ? ": its description, not the mod" : "")}.");
                 if (verb is "install" && agent != "") return Deny("An agent does not touch the game's folder."); }
             if (judge && (Regex.IsMatch(cmd, @"(^|[\s;&|])(git|gh)\s") || Regex.IsMatch(cmd, @"mods[\\/][\w-]+[\\/](src|db|files|loc|tests)", RegexOptions.IgnoreCase))) return Deny("The judge sees the built pack, never the sources, the tests or git. Use forge card, rows, text, shot and sim.");
             if (agent is "review" or "verify" or "judge" or "scenario-writer" && Regex.IsMatch(cmd, @"(^|[\s;&|])(sed\s+-i|tee\s|rm\s|mv\s|cp\s|del\s|git\s+(add|commit|push|checkout|stash))")) return Deny($"The {agent} agent changes no file.");
